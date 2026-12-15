@@ -4,6 +4,151 @@
 
 ## Catatan Aktivitas
 
+## Task: T01 - Menelaah proposal keputusan DK-01 sampai DK-13
+
+- **Tanggal:** 2026-12-15
+- **ID Task:** T01
+
+### Prompt asli
+
+```text
+Saya sedang menyelesaikan T01 pada proyek Bhabin Radar.
+
+Periksa dokumen:
+
+- docs/TASKS.md
+- docs/PRD.md
+- docs/ARCHITECTURE.md
+- AGENTS.md
+Saya ingin menyiapkan penyelesaian T01 berdasarkan Register Keputusan DK-01 sampai DK-13.
+
+Gunakan usulan keputusan berikut sebagai PROPOSAL, bukan keputusan kelompok yang sudah disahkan:
+
+DK-01:
+Provider, GoRouter, supabase_flutter, arsitektur Screen–Provider–Repository.
+
+DK-02:
+Pemetaan wilayah Admin menggunakan region_id dan batas wilayah berbentuk poligon. Akses tetap dibatasi melalui database.
+
+DK-03:
+flutter_map dan OpenStreetMap. Provider tile harus memenuhi ketentuan penggunaan dan atribusi.
+
+DK-04:
+RLS aktif, private Storage bucket, signed URL, dan otorisasi berdasarkan kepemilikan serta wilayah.
+
+DK-05:
+Maksimal 5 foto, minimal 1 foto wajib, JPG/JPEG/PNG maksimal 5 MB per foto. Usulkan tabel report_photos dan alur penanganan upload parsial.
+
+DK-06:
+Format BR-YYYYMMDD-XXXX, counter harian yang aman terhadap request bersamaan, zona waktu Asia/Makassar.
+
+DK-07:
+Supabase Notifications sebagai penyimpanan notifikasi dan FCM sebagai push notification melalui server.
+
+DK-08:
+Timeout, retry manual, validasi GPS, penanganan error, dan pencegahan laporan ganda.
+
+DK-09:
+Verifikasi email menggunakan Supabase Auth.
+
+DK-10:
+Perubahan password melalui Supabase Auth dan terpisah dari Edit Profil.
+
+DK-11:
+Tidak ada fitur hapus laporan oleh User maupun Admin. Penghapusan permanen hanya melalui mekanisme pengelolaan khusus. Retensi lanjutan tidak masuk implementasi UAS.
+
+DK-12:
+Environment configuration, .env.example, .env masuk .gitignore, tidak ada Service Role Key di aplikasi Flutter.
+
+DK-13:
+Admin dibuat melalui mekanisme aman, tidak ada registrasi Admin publik, setiap Admin memiliki wilayah tugas.
+
+Tugas kamu:
+
+1. Cocokkan setiap proposal dengan isi PRD dan ARCHITECTURE.
+2. Tandai bagian yang memerlukan perubahan aturan produk.
+3. Jangan menganggap proposal sebagai persetujuan kelompok.
+4. Jangan mengubah status DK menjadi Disepakati.
+5. Jangan mengubah PRD atau ARCHITECTURE sebelum persetujuan kelompok tercatat.
+6. Buat bagian Proposal Keputusan untuk dibahas kelompok jika diperlukan.
+7. Pertahankan semua blocker dan dependency.
+8. Jangan menambahkan dependency aplikasi.
+9. Jangan mengubah kode aplikasi.
+Setelah selesai, laporkan proposal yang cocok, konflik dengan dokumen saat ini, dan keputusan yang masih membutuhkan persetujuan.
+
+PENTING: Jangan menandai T01 selesai sebelum seluruh acceptance criteria terpenuhi.
+```
+
+### Ringkasan tindakan
+
+1. Membandingkan 13 proposal dengan PRD, ARCHITECTURE, AGENTS, dan aturan repository terkait.
+2. Menambahkan bagian proposal di TASKS tanpa mengubah status DK atau menghapus blocker.
+3. Menandai perubahan aturan produk, keputusan teknis terbuka, serta isu `.env.example` yang ikut ter-ignore.
+4. Membiarkan T01 berlangsung; tidak mengubah PRD/ARCHITECTURE, kode, atau dependency aplikasi.
+
+### File dibuat atau diubah
+
+- `docs/TASKS.md`
+- `docs/ai-log/Indra.md`
+
+### Verifikasi Mahasiswa
+
+Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
+
+## Task: T01 - Menyepakati keputusan implementasi yang masih terbuka
+
+- **Tanggal:** 2026-12-15
+- **ID Task:** T01
+
+### Prompt asli
+
+```text
+Saya sedang mengerjakan T01 - Menyepakati keputusan implementasi yang masih terbuka pada proyek Bhabin Radar.
+
+Tolong periksa:
+
+- `docs/PRD.md`
+- `docs/ARCHITECTURE.md`
+- `docs/TASKS.md`
+Tugas kamu:
+
+1. Identifikasi seluruh keputusan implementasi yang masih terbuka berdasarkan PRD dan ARCHITECTURE.
+2. Periksa bagian isu yang perlu dibahas bersama di TASKS.md.
+3. Buat Register Keputusan (DK) di TASKS.md dengan kolom:
+
+- ID DK
+- Topik keputusan
+- Status
+- Ringkasan isu
+- Task terdampak
+- Dokumen sumber tujuan
+- Catatan pembahasan atau persetujuan kelompok.
+4. Pertahankan seluruh isu yang belum disepakati.
+5. Jangan menentukan keputusan teknis sendiri.
+6. Jangan mengubah fitur, aturan bisnis, PRD, atau ARCHITECTURE.
+7. Jangan menambahkan dependency aplikasi.
+8. Buat daftar kontrak awal pembagian modul agar pekerjaan anggota tidak saling bertabrakan.
+Pastikan perubahan hanya pada bagian dokumentasi yang diperlukan. Laporkan daftar DK yang dibuat dan isu yang masih menjadi blocker.
+
+PENTING: Jangan menandai T01 selesai sebelum seluruh acceptance criteria terpenuhi.
+```
+
+### Ringkasan tindakan
+
+1. Menelaah PRD, ARCHITECTURE, dan TASKS untuk menginventarisasi keputusan implementasi yang belum ditetapkan.
+2. Menyusun Register Keputusan DK-01 sampai DK-13 dengan seluruh kolom yang diminta, task terdampak, dan dokumen sumber tujuan.
+3. Menetapkan kontrak awal kepemilikan/pemakaian modul agar model dan repository bersama tidak dikerjakan bersamaan.
+4. Membiarkan keputusan belum disepakati sebagai blocker; T01 tetap berlangsung dan PRD/ARCHITECTURE tidak diubah.
+
+### File dibuat atau diubah
+
+- `docs/TASKS.md`
+- `docs/ai-log/Indra.md`
+
+### Verifikasi Mahasiswa
+
+Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
+
 ## Task: Penyempurnaan register keputusan teknis pada docs/TASKS.md
 
 - **Tanggal:** 2026-12-15
