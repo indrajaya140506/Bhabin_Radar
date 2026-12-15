@@ -4,6 +4,120 @@
 
 ## Catatan Aktivitas
 
+## Task: Penyempurnaan register keputusan teknis pada docs/TASKS.md
+
+- **Tanggal:** 2026-12-15
+- **ID Task:** Penyusunan dokumen pembagian tugas
+
+### Prompt asli
+
+```text
+Pertahankan bagian "Isu yang perlu dibahas bersama" pada docs/TASKS.md.
+
+Saya ingin memastikan semua isu tersebut menjadi catatan keputusan teknis yang harus diselesaikan sebelum task implementasi terkait dimulai.
+
+Ketentuan:
+
+1. Jangan memilih solusi teknis secara sepihak.
+2. Jangan menghapus isu yang belum disepakati.
+3. Tandai task yang memiliki ketergantungan pada keputusan tersebut.
+4. Pastikan anggota tidak mengimplementasikan keputusan yang belum disetujui kelompok.
+5. Setelah keputusan disepakati, dokumentasikan pada PRD.md atau ARCHITECTURE.md sesuai konteksnya.
+Jangan mengubah dokumen lain dan jangan mulai coding.
+```
+
+### Permintaan pencatatan log
+
+```text
+kamu yg catat masukan di ai log indra
+```
+
+### Ringkasan tindakan
+
+1. Mempertahankan bagian isu dan mengubahnya menjadi register 12 keputusan teknis yang belum disepakati.
+2. Menandai task implementasi yang bergantung pada tiap keputusan dan menetapkan gate agar tidak mulai sebelum persetujuan kelompok.
+3. Mencatat bahwa keputusan yang disepakati harus didokumentasikan di PRD dan/atau ARCHITECTURE sesuai konteks.
+4. Tidak memilih solusi teknis, mengubah dokumen selain TASKS dan AI Log, atau memulai coding.
+
+### File dibuat atau diubah
+
+- `docs/TASKS.md`
+- `docs/ai-log/Indra.md`
+
+### Verifikasi Mahasiswa
+
+Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
+
+## Task: Penyusunan dokumen pembagian tugas
+
+- **Tanggal:** 2026-12-15
+- **ID Task:** Penyusunan dokumen pembagian tugas
+
+### Prompt asli
+
+```text
+Sekarang kita masuk ke tahap penyusunan pembagian pekerjaan tim BHABIN RADAR.
+
+Baca dan pahami:
+
+- docs/PRD.md
+- docs/ARCHITECTURE.md
+- AGENTS.md
+Buat dokumen docs/TASKS.md sebagai rencana pembagian pekerjaan untuk lima anggota kelompok:
+
+1. Komang Indrajaya Darmawiguna (Indra)
+2. Nanda
+3. Sunia
+4. Wahyu
+5. Michale
+Ketentuan:
+
+1. Pecah pengembangan aplikasi menjadi task dengan ID berurutan T01, T02, T03, dan seterusnya.
+2. Setiap task harus memiliki:
+
+- ID dan nama task.
+- Deskripsi pekerjaan.
+- Penanggung jawab.
+- Output yang diharapkan.
+- File atau modul yang kemungkinan dikerjakan.
+- Dependency atau task yang harus selesai terlebih dahulu.
+- Acceptance criteria.
+- Test criteria.
+3. Bagikan pekerjaan secara adil dan realistis kepada lima anggota.
+4. Hindari pembagian yang menyebabkan dua anggota mengubah file yang sama secara bersamaan.
+5. Gunakan arsitektur Screen–Provider–Repository sesuai docs/ARCHITECTURE.md.
+6. Pastikan seluruh fitur pada PRD terakomodasi.
+7. Pastikan target minimal 15 halaman fungsional UAS terpetakan ke task, tanpa membuat fitur di luar PRD.
+8. Tentukan urutan pengerjaan berdasarkan dependency.
+9. Tentukan task integrasi dan testing bersama.
+10. Setiap task hanya memiliki satu penanggung jawab utama, tetapi anggota lain boleh membantu.
+PENTING:
+
+- Jangan mengubah PRD atau ARCHITECTURE.md.
+- Jangan mulai menulis source code.
+- Jangan membuat pembagian tugas berdasarkan tebakan fitur.
+- Jika terdapat ketidakjelasan, tandai untuk dibahas bersama kelompok.
+- Pastikan pembagian tugas dapat diikuti oleh lima anggota.
+- Jangan commit atau push.
+Setelah selesai, tampilkan ringkasan pembagian task per anggota dan total jumlah task agar dapat kami tinjau bersama sebelum disepakati.
+```
+
+### Ringkasan tindakan
+
+1. Menelaah PRD, arsitektur, dan pedoman AGENTS sebagai sumber rencana kerja.
+2. Menyusun 15 task berurutan dengan dependency, penanggung jawab tunggal, dan pembatasan kepemilikan file.
+3. Memetakan 20 halaman fungsional yang telah ditetapkan arsitektur, tanpa menambahkan fitur di luar PRD.
+4. Menandai keputusan teknis yang belum disepakati untuk dibahas kelompok; tidak mengubah source code, PRD, atau arsitektur.
+
+### File dibuat atau diubah
+
+- `docs/TASKS.md`
+- `docs/ai-log/Indra.md`
+
+### Verifikasi Mahasiswa
+
+Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
+
 ## Task: BHABIN-RADAR-20261215-ARCH-DOCS-001
 
 - **Tanggal:** 2026-12-15
