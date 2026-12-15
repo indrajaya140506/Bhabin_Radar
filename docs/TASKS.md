@@ -80,6 +80,7 @@ Dependency di atas menunjukkan kebutuhan hasil sebelumnya, bukan kewajiban satu 
   - Media tetap privat, tidak ada bucket/URL publik atau service-role key pada client.
   - Nomor laporan unik dibuat di database sesuai format dan aturan harian PRD; mekanisme wilayah dan counter mengikuti keputusan kelompok.
 - **Test criteria:** Test kebijakan akses menggunakan role User/Admin dan data fixture lintas pemilik/wilayah; uji akses media tanpa otorisasi harus ditolak; uji keunikan nomor bersamaan di lingkungan test jika lingkungan mendukungnya. Jangan menggunakan data produksi.
+- **Status implementasi saat ini:** Migrasi awal tersedia pada `supabase/migrations/202612150001_t03_core_schema.sql`. Migrasi mencakup tabel inti, RLS kepemilikan/region, trigger nomor laporan harian berbasis Asia/Makassar, dan bucket privat. Detail poligon wilayah, policy Storage per signed URL, bentuk akhir bucket/path, dan mekanisme wilayah/pusat provisioning tetap mengikuti gate Deferred yang tercatat pada register.
 
 ### T04 - Membangun autentikasi dan sesi User/Admin
 
