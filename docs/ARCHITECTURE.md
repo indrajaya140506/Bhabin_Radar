@@ -16,7 +16,7 @@ Provider
   └── integrasi notifikasi ── notifikasi dalam aplikasi / FCM
 ```
 
-Pilihan dasar Provider, GoRouter, `supabase_flutter`, `flutter_map`, OpenStreetMap, dan pengiriman push FCM melalui server telah disetujui kelompok. Provider tile tertentu, versi paket, konfigurasi layanan, dan detail operasional yang belum disetujui tetap ditunda; lihat bagian 14.
+Pilihan dasar Provider, GoRouter, `supabase_flutter: ^2.18.5`, `flutter_map`, OpenStreetMap, dan pengiriman push FCM melalui server telah disetujui kelompok. Provider tile tertentu dan detail operasional yang belum disetujui tetap ditunda; lihat bagian 14.
 
 ## 2. Arsitektur Screen–Provider–Repository
 
@@ -129,7 +129,7 @@ test/
     profile/
 ```
 
-Gunakan struktur lebih sederhana bila jumlah kode masih kecil; jangan membuat folder kosong atau abstraksi yang tidak dibutuhkan. Satu Repository laporan dapat dipakai oleh layar User dan Admin dengan aturan akses server yang berbeda. Pilihan paket dasar yang disetujui adalah Provider untuk state management, GoRouter untuk routing, dan `supabase_flutter` untuk client Supabase. Versi paket serta detail pemakaian REST API tetap mengikuti kebutuhan implementasi dan tidak ditetapkan oleh keputusan ini.
+Gunakan struktur lebih sederhana bila jumlah kode masih kecil; jangan membuat folder kosong atau abstraksi yang tidak dibutuhkan. Satu Repository laporan dapat dipakai oleh layar User dan Admin dengan aturan akses server yang berbeda. Pilihan paket dasar yang disetujui adalah Provider, GoRouter, dan `supabase_flutter: ^2.18.5`. Detail pemakaian REST API tetap mengikuti kebutuhan implementasi dan belum ditetapkan.
 
 ## 4. Pemetaan Halaman Fungsional
 
@@ -163,11 +163,15 @@ Review laporan, edit profil, dan ubah password merupakan pemetaan kebutuhan yang
 ## 5. Autentikasi dan Role
 
 - Supabase Auth menangani autentikasi. Screen login dipakai untuk User maupun Admin; Provider memuat profil/role untuk menentukan navigasi.
-- Registrasi terbuka hanya untuk User. Role tidak dapat dipilih atau diubah sendiri. Akun Admin dan wilayah tugasnya ditetapkan melalui pengelolaan sistem.
+- Registrasi terbuka hanya untuk User dengan nama lengkap, email, password, dan konfirmasi password. Supabase Auth mengirim email verifikasi; pengguna belum boleh memakai fitur utama sebelum email terverifikasi. Tampilkan status verifikasi dan sediakan kirim ulang email. Tidak ada pilihan role pada form registrasi. Aktifkan **Confirm email** pada pengaturan Supabase Auth untuk project yang dipakai aplikasi.
+- Login harus memvalidasi email/password dan memuat profil/role dari sumber server sebelum sesi aplikasi diarahkan ke jalur User atau Admin. Kegagalan autentikasi/profil harus tampil sebagai error eksplisit, bukan sesi kosong yang dianggap sukses.
+- Model Auth memakai `region_id` sebagai field wilayah kanonis. Profil Admin tanpa `region_id` non-kosong tidak membentuk sesi Admin; `wilayah_tugas` legacy tidak menjadi fallback. Validitas ID terhadap katalog/region aktif tetap tanggung jawab database setelah katalog dan provisioning disepakati.
+- Akun Admin dan wilayah tugasnya ditetapkan melalui pengelolaan sistem; role tidak dapat dipilih atau diubah sendiri.
 - Aplikasi hanya memiliki dua role: `user` dan `admin`. Pengelola sistem untuk penetapan akun/wilayah dan penghapusan permanen adalah mekanisme operasional di luar role pengguna aplikasi.
 - Akses route berdasarkan role meningkatkan UX, tetapi tidak menjadi pengamanan data. RLS dan otorisasi backend wajib membatasi akses meskipun seseorang memanggil API di luar UI.
-- User hanya dapat membaca laporan miliknya. Admin hanya membaca/mengelola laporan yang berada dalam wilayah tugasnya. Kelompok menyetujui representasi wilayah Admin dengan `region_id` dan batas wilayah poligon, serta penegakan akses di database. Sumber geometri, sistem koordinat, relasi tepat ke akun Admin, dan implementasi pencocokan spasial masih ditunda.
-- Perubahan email wajib melalui proses verifikasi. Perubahan password melalui alur terpisah dari Edit Profil.
+- User hanya dapat membaca laporan miliknya. Admin hanya membaca/mengelola laporan yang berada dalam wilayah tugasnya. Kelompok menetapkan `region_id` sebagai standar tunggal; klarifikasi DK-02 tanggal 2026-12-15 menyetujui katalog hierarkis `provinces` → `regencies` → `districts` untuk Bali. `profiles.region_id` dan `reports.region_id` tetap bernama `region_id` dan mengacu ke kode kecamatan resmi pada katalog `districts`; `profiles.wilayah_tugas` dipertahankan sementara sebagai legacy. Nama/kode awal bersumber dari publikasi BPS *Wilayah Kerja Statistik Provinsi Bali 2024*; tabel BPS 2025 mengonfirmasi total 57 kecamatan. Batas/geometri dan pencocokan koordinat GPS ke kecamatan tidak termasuk persetujuan ini.
+- Perubahan email menggunakan Supabase Auth. Email baru menunggu konfirmasi, email lama tetap aktif sampai perubahan terverifikasi, dan UI menampilkan status menunggu verifikasi. Tangani email duplikat, tautan kedaluwarsa, kegagalan jaringan, dan kegagalan pengiriman; jangan menganggap permintaan update saja sebagai perubahan sukses. Callback/deep link aplikasi belum ditentukan dan harus tetap menjadi gate sebelum konfigurasi callback spesifik.
+- Ubah password disediakan pada halaman terpisah dari Edit Profil dengan password lama, password baru, dan konfirmasi. Semua wajib diisi; password baru minimal 8 karakter, cocok dengan konfirmasi, serta berbeda dari password lama. Verifikasi password lama melalui Supabase Auth sebelum update. Saat berhasil sesi pada perangkat tetap aktif; kegagalan mempertahankan sesi. Jangan log password.
 
 ## 6. Alur Pengiriman Laporan, Foto, dan GPS
 
@@ -208,7 +212,7 @@ Route login/registrasi tersedia sebelum sesi aktif. Jangan menampilkan menu atau
 
 | Layanan | Tanggung jawab arsitektural |
 |---|---|
-| Supabase Auth | Registrasi User, login, sesi, dan identitas yang terkait profil. |
+| Supabase Auth | Registrasi User, login, sesi, status verifikasi email, kirim ulang verifikasi, perubahan email terverifikasi, dan perubahan password. |
 | Supabase PostgreSQL | Menyimpan `profiles`, `reports`, `report_updates`, dan `notifications`; menghasilkan nomor laporan harian unik dan menerapkan RLS. |
 | Supabase Storage | Menyimpan foto profil, foto laporan, dan foto tindak lanjut pada bucket privat. |
 | REST API | Batas komunikasi/pengambilan data sebagaimana dicantumkan PRD; pilihan client/API spesifik belum ditetapkan. |
@@ -274,18 +278,28 @@ Kelompok menyetujui keputusan dasar DK-01 sampai DK-13 sebagaimana dicatat pada 
 
 | DK | Keputusan teknis yang disetujui | Detail yang masih deferred |
 |---|---|---|
-| DK-01 | Gunakan Provider untuk state management, GoRouter untuk routing, `supabase_flutter` untuk client Supabase, dalam pola Screen–Provider–Repository. | Versi paket dan detail client REST yang belum ditetapkan. |
-| DK-02 | Gunakan `region_id` dan batas wilayah poligon; database tetap menegakkan akses Admin berdasarkan wilayah. | Sumber dan sistem koordinat geometri, relasi wilayah ke akun Admin, pemetaan spasial, serta bentuk policy konkret. |
+| DK-01 | Gunakan Provider untuk state management, GoRouter untuk routing, `supabase_flutter: ^2.18.5` untuk client Supabase, dalam pola Screen–Provider–Repository. | Detail client REST yang belum ditetapkan. Implementasi memakai Flutter/Dart sesuai constraint SDK project. |
+| DK-02 | `region_id` adalah standar tunggal identitas wilayah. Untuk cakupan Bali, katalog memakai hierarki `provinces` → `regencies` → `districts`; `profiles.region_id` dan `reports.region_id` tetap memakai nama kolom tersebut dan merujuk ke kode kecamatan resmi pada `districts`. Satu Admin memiliki satu wilayah tugas; `profiles.wilayah_tugas` tetap legacy selama kompatibilitas. Nama/kode bersumber dari BPS Bali 2024. | Validasi/backfill nilai lama sebelum FK divalidasi; provisioning Admin; fungsi/policy akses laporan, tindak lanjut, profil, dan Storage; cakupan profil yang dapat dibaca Admin; batas geometri, sistem koordinat, serta validasi/pencocokan GPS. FK katalog tidak membuktikan bahwa koordinat laporan berada di kecamatan terkait. |
 | DK-03 | Gunakan `flutter_map` dan OpenStreetMap untuk peta. | Tile provider, ketentuan layanan spesifik, atribusi UI, dan kebutuhan/configuration key. |
 | DK-04 | Terapkan RLS, Storage bucket privat, signed URL, dan otorisasi berdasarkan kepemilikan/wilayah. | Struktur bucket/path, policy RLS, validasi otorisasi, hak akses tiap jenis foto, serta masa berlaku signed URL. |
 | DK-05 | Laporan memiliki minimal satu dan maksimal lima foto; JPG/JPEG/PNG, maksimal 5 MB per foto. | Skema multi-foto (termasuk pilihan tabel), urutan operasi, pemulihan upload parsial/berkas yatim, kompresi/resolusi, dan batas total penyimpanan. |
 | DK-06 | Nomor laporan menggunakan `BR-YYYYMMDD-XXXX`, counter harian aman terhadap konkurensi, zona waktu Asia/Makassar. | Mekanisme database konkret untuk counter dan penanganan kegagalan/transaksi. |
 | DK-07 | Notifikasi aplikasi disimpan pada PostgreSQL/Supabase; push FCM dikirim melalui server. | Mekanisme pemicu/server, registrasi dan refresh token, transaksi, retry, serta deduplikasi delivery. |
 | DK-08 | Terapkan validasi GPS dan penanganan error sesuai PRD; retry dilakukan manual, bukan otomatis. | Nilai timeout/akurasi, kapan retry ditawarkan, penanganan partial success, dan definisi “laporan ganda” (idempotensi atau deteksi laporan serupa). |
-| DK-09 | Verifikasi email menggunakan Supabase Auth. | Rincian langkah, callback, kedaluwarsa, pembatalan, dan pemulihan kegagalan verifikasi. |
-| DK-10 | Perubahan password menggunakan Supabase Auth dan alurnya terpisah dari Edit Profil. | Detail UI, validasi, error, serta perilaku sesi setelah perubahan. |
+| DK-09 | Registrasi User wajib diverifikasi sebelum fitur utama; sediakan status dan kirim ulang. Perubahan email memakai Supabase Auth, mempertahankan email lama hingga email baru dikonfirmasi, serta menampilkan status menunggu dan kegagalan relevan. | Callback/deep link aplikasi dan konfigurasi URL callback spesifik. |
+| DK-10 | Halaman ubah password terpisah; password lama diverifikasi dengan Supabase Auth; password baru wajib minimal 8 karakter, berbeda dari password lama, dan cocok dengan konfirmasi. Sesi tetap aktif setelah berhasil dan dipertahankan saat gagal. | Pemetaan error Auth harus tetap tidak membocorkan password. |
 | DK-11 | User/Admin tidak menghapus laporan; penghapusan permanen hanya melalui mekanisme pengelolaan khusus. Detail kebijakan retensi tidak masuk implementasi UAS. | Durasi retensi, pengarsipan, dan prosedur penghapusan permanen ditunda di luar UAS. Tidak ada penghapusan otomatis saat sistem digunakan; keputusan ini tidak membuka fitur hapus dalam aplikasi. |
-| DK-12 | Gunakan konfigurasi environment dan `.env.example` berisi placeholder; `.env` diabaikan Git; Supabase Service Role Key tidak boleh ada di aplikasi Flutter. | Pola/path konfigurasi final serta penyesuaian `.gitignore` agar template aman dapat dilacak tanpa melacak `.env` aktif. |
-| DK-13 | Akun Admin dibuat melalui mekanisme aman di luar registrasi publik; setiap Admin memiliki wilayah tugas; aplikasi tetap hanya memiliki role User dan Admin. | Prosedur provisioning, pengelolaan batas wilayah, dan penyiapan akun test. |
+| DK-12 | Jalankan Flutter dengan `--dart-define-from-file=env/dev.json`; template placeholder ada di `env/example.json`; baca `SUPABASE_URL` dan `SUPABASE_ANON_KEY` dengan `String.fromEnvironment`; ignore `env/dev.json`; tanpa dotenv atau dependency konfigurasi baru. Hanya anon/publishable key; Service Role/secret key dilarang pada client. | Nilai konfigurasi lokal disediakan sendiri oleh pengembang dan tidak dimasukkan ke repository. |
+| DK-13 | Operator tepercaya membuat akun melalui Supabase Dashboard → Authentication → Users → Add User, lalu menetapkan role `admin` dan satu `region_id` terdaftar melalui mekanisme database khusus operator. Admin memakai Login yang sama; aplikasi membaca role server. Registrasi publik tetap User-only; trigger/RLS tetap aktif dan Service Role key tidak digunakan di Flutter. | Detail implementasi tetap Deferred: otorisasi operator, mekanisme database yang tetap menghormati trigger, audit perubahan, dan penanganan wilayah nonaktif. Migration saat ini belum memiliki katalog/FK; trigger Auth memberi role `user`, trigger proteksi menolak perubahan langsung, dan helper laporan masih memakai `profiles.wilayah_tugas`. Policy profil Admin juga perlu dievaluasi karena `is_admin()` hanya memeriksa role. |
+
+### Rencana migration wilayah Bali
+
+Klarifikasi kelompok atas DK-02 dicatat pada 2026-12-15 sebelum migration. Cakupan yang disetujui untuk T03 adalah struktur katalog hierarkis dan relasi kode wilayah; `region_id` tidak diganti nama. Migration [20261215150000_t03_bali_region_catalog.sql](../supabase/migrations/20261215150000_t03_bali_region_catalog.sql) menyiapkan `provinces`, `regencies`, dan `districts`, memasukkan 1 provinsi, 9 kabupaten/kota, dan 57 kecamatan dari kode/nama BPS, serta menghubungkan setiap kecamatan ke kabupaten/kota dan setiap kabupaten/kota ke provinsi. Nilai ID disimpan sebagai teks agar nol awal kode wilayah tetap terjaga. Migration belum dijalankan ke database.
+
+Relasi `profiles.region_id` dan `reports.region_id` ke `districts.id` menjaga data lama: migration tidak mengubah atau menghapus nilai yang telah ada; constraint FK ditambahkan `NOT VALID` untuk menunda pemeriksaan baris lama, lalu harus diverifikasi dan divalidasi setelah audit/mapping. `profiles.wilayah_tugas` tetap tidak dihapus atau diubah. Semua 57 kode/nama kecamatan pada seed dicocokkan dengan tabel master kecamatan dalam [Wilayah Kerja Statistik Provinsi Bali 2024](https://bali.bps.go.id/id/publication/2025/11/26/664a5beec57af472473e58ee/wilayah-kerja-statistik-provinsi-bali-2024.html); tabel [Jumlah Kecamatan Menurut Kabupaten/Kota di Provinsi Bali, 2025](https://bali.bps.go.id/id/statistics-table/3/S3pkSVdHdG1iVU50TXlzdlNYY3pZVzFVV1haVlFUMDkjMw%3D%3D/jumlah-kecamatan-menurut-kabupaten-kota-di-provinsi-bali--2025.html) menjadi referensi pemeriksaan jumlah.
+
+SQL test [20261215150000_bali_region_catalog.sql](../supabase/tests/20261215150000_bali_region_catalog.sql) menyiapkan pemeriksaan jumlah, relasi kode, foreign key yang belum divalidasi, dan akses baca RLS katalog. Test serta migration belum dijalankan ke database.
+
+Detail yang tetap Deferred dan tidak dikerjakan pada migration katalog ini: pemetaan koordinat/GPS ke kecamatan, poligon/batas spasial, rekonsiliasi nilai `region_id` lama, provisioning Admin, perubahan fungsi dan policy RLS untuk laporan/profil/tindak lanjut/Storage, serta validasi constraint terhadap seluruh data lama. Migration katalog tidak boleh dianggap sebagai bukti lokasi GPS atau sebagai penyelesaian risiko akses yang sudah dicatat pada T03.
 
 Rincian deferred menjadi blocker hanya bagi bagian task yang memerlukannya. Misalnya, tile provider memblokir integrasi tile pada T11, skema/upload multi-foto memblokir penyimpanan media pada T03/T06, dan policy/Storage konkret memblokir akses media produksi pada task terkait. Lihat kolom blocker per DK di [TASKS.md](TASKS.md); jangan menambah role, fitur penghapusan di aplikasi, atau aturan produk lain.

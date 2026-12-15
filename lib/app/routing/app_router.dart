@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../navigation/role_navigation_shell.dart';
+import '../screens/change_email_screen.dart';
+import '../screens/change_password_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/navigation_placeholder_screen.dart';
 import '../screens/register_screen.dart';
@@ -16,6 +18,9 @@ GoRouter createAppRouter(
     initialLocation: initialLocation,
     refreshListenable: sessionProvider,
     redirect: (context, state) {
+      if (sessionProvider.isLoading) {
+        return null;
+      }
       final path = state.uri.path;
       final session = sessionProvider.session;
       final isPublicRoute =
@@ -46,6 +51,14 @@ GoRouter createAppRouter(
         path: AppRoutes.register,
         builder: (context, state) => const RegisterScreen(),
       ),
+      GoRoute(
+        path: AppRoutes.changeEmail,
+        builder: (context, state) => const ChangeEmailScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.changePassword,
+        builder: (context, state) => const ChangePasswordScreen(),
+      ),
       ShellRoute(
         builder: (context, state, child) => RoleNavigationShell(
           role: AppRole.user,
@@ -75,8 +88,10 @@ GoRouter createAppRouter(
           ),
           GoRoute(
             path: AppRoutes.userProfile,
-            builder: (context, state) =>
-                const NavigationPlaceholderScreen(title: 'Profil'),
+            builder: (context, state) => const NavigationPlaceholderScreen(
+              title: 'Profil',
+              showAccountActions: true,
+            ),
           ),
         ],
       ),
@@ -109,8 +124,10 @@ GoRouter createAppRouter(
           ),
           GoRoute(
             path: AppRoutes.adminProfile,
-            builder: (context, state) =>
-                const NavigationPlaceholderScreen(title: 'Profil'),
+            builder: (context, state) => const NavigationPlaceholderScreen(
+              title: 'Profil',
+              showAccountActions: true,
+            ),
           ),
         ],
       ),

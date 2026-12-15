@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:bhabin_radar/app/app.dart';
 import 'package:bhabin_radar/app/routing/app_routes.dart';
 import 'package:bhabin_radar/app/routing/session_provider.dart';
+import '../../support/fake_auth_repository.dart';
 
 void main() {
   group('App routing', () {
@@ -18,6 +19,18 @@ void main() {
       },
     );
 
+    testWidgets('password change route requires an authenticated session', (
+      tester,
+    ) async {
+      await _pumpApp(tester, initialLocation: AppRoutes.changePassword);
+
+      expect(find.byKey(const ValueKey('login-screen')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('change-password-screen')),
+        findsNothing,
+      );
+    });
+
     testWidgets('registration is public and returns to login', (tester) async {
       await _pumpApp(tester, initialLocation: AppRoutes.register);
 
@@ -27,6 +40,7 @@ void main() {
         findsOneWidget,
       );
 
+      await tester.ensureVisible(find.byKey(const ValueKey('back-to-login')));
       await tester.tap(find.byKey(const ValueKey('back-to-login')));
       await tester.pumpAndSettle();
 
@@ -185,6 +199,7 @@ void main() {
             BhabinRadarApp.forTesting(
               initialSession: AppSession(role: role),
               initialLocation: initialLocation,
+              authRepository: FakeAuthRepository(),
             ),
           );
           await tester.pumpAndSettle();
@@ -209,6 +224,7 @@ Future<void> _pumpApp(
     BhabinRadarApp.forTesting(
       initialSession: initialSession,
       initialLocation: initialLocation,
+      authRepository: FakeAuthRepository(),
     ),
   );
   await tester.pumpAndSettle();

@@ -9,21 +9,35 @@ class AppSession {
   final AppRole role;
 }
 
-/// Temporary in-memory session contract; this does not authenticate users.
+/// Holds the server-resolved role used by routing; backend policies remain authoritative.
 class SessionProvider extends ChangeNotifier {
-  SessionProvider({AppSession? initialSession}) : _session = initialSession;
+  SessionProvider({AppSession? initialSession, bool isLoading = false})
+    : _session = initialSession,
+      _isLoading = isLoading;
 
   AppSession? _session;
+  bool _isLoading;
 
   AppSession? get session => _session;
+
+  bool get isLoading => _isLoading;
 
   bool get isAuthenticated => _session != null;
 
   void setSession(AppSession? session) {
-    if (identical(_session, session)) {
+    if (identical(_session, session) && !_isLoading) {
       return;
     }
     _session = session;
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  void setLoading(bool isLoading) {
+    if (_isLoading == isLoading) {
+      return;
+    }
+    _isLoading = isLoading;
     notifyListeners();
   }
 }

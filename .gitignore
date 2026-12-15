@@ -58,6 +58,7 @@ app.*.map.json
 # Local environment, credentials, and signing files
 .env*
 *.env
+/env/dev.json
 **/key.properties
 *.jks
 *.keystore

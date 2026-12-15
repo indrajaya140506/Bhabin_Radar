@@ -1,6 +1,8 @@
 abstract final class AppRoutes {
   static const login = '/login';
   static const register = '/register';
+  static const changeEmail = '/account/change-email';
+  static const changePassword = '/account/change-password';
 
   static const userHome = '/user/home';
   static const userReports = '/user/reports';

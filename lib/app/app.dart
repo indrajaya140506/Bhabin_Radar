@@ -1,6 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../features/auth/data/auth_repository.dart';
+import '../features/auth/presentation/providers/auth_provider.dart';
 import 'routing/app_router.dart';
 import 'routing/app_routes.dart';
 import 'routing/session_provider.dart';
@@ -9,17 +14,22 @@ import 'theme/app_theme.dart';
 class BhabinRadarApp extends StatefulWidget {
   const BhabinRadarApp({super.key})
     : initialSession = null,
-      initialLocation = AppRoutes.login;
+      initialLocation = AppRoutes.login,
+      authRepository = null,
+      _isTesting = false;
 
   @visibleForTesting
   const BhabinRadarApp.forTesting({
     super.key,
     this.initialSession,
     this.initialLocation = AppRoutes.login,
-  });
+    required this.authRepository,
+  }) : _isTesting = true;
 
   final AppSession? initialSession;
   final String initialLocation;
+  final AuthRepository? authRepository;
+  final bool _isTesting;
 
   @override
   State<BhabinRadarApp> createState() => _BhabinRadarAppState();
@@ -28,6 +38,13 @@ class BhabinRadarApp extends StatefulWidget {
 class _BhabinRadarAppState extends State<BhabinRadarApp> {
   late final SessionProvider _sessionProvider = SessionProvider(
     initialSession: widget.initialSession,
+    isLoading: !widget._isTesting && widget.initialSession == null,
+  );
+  late final AuthProvider _authProvider = AuthProvider(
+    repository:
+        widget.authRepository ??
+        SupabaseAuthRepository(Supabase.instance.client),
+    sessionProvider: _sessionProvider,
   );
   late final _router = createAppRouter(
     _sessionProvider,
@@ -35,16 +52,28 @@ class _BhabinRadarAppState extends State<BhabinRadarApp> {
   );
 
   @override
+  void initState() {
+    super.initState();
+    if (!widget._isTesting) {
+      unawaited(_authProvider.initialize());
+    }
+  }
+
+  @override
   void dispose() {
     _router.dispose();
+    _authProvider.dispose();
     _sessionProvider.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<SessionProvider>.value(
-      value: _sessionProvider,
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<SessionProvider>.value(value: _sessionProvider),
+        ChangeNotifierProvider<AuthProvider>.value(value: _authProvider),
+      ],
       child: MaterialApp.router(
         title: 'BHABIN RADAR',
         theme: AppTheme.lightTheme,
