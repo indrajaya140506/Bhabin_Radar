@@ -127,13 +127,13 @@ Ketentuan:
 - Judul wajib diisi dengan panjang 5–100 karakter.
 - Kategori wajib dipilih.
 - Deskripsi atau kronologi wajib diisi dengan panjang 20–1.000 karakter.
-- Minimal satu foto wajib dilampirkan melalui kamera atau galeri. Format yang diterima JPG, JPEG, dan PNG, dengan ukuran maksimal 5 MB per foto.
+- Laporan wajib menyertakan minimal satu dan dapat menyertakan maksimal lima foto melalui kamera atau galeri. Format yang diterima JPG, JPEG, dan PNG, dengan ukuran maksimal 5 MB per foto.
 - Koordinat GPS wajib tersedia sebelum laporan dikirim. Latitude harus berada pada rentang -90 sampai 90 dan longitude -180 sampai 180; nilai kosong atau `0,0` tidak valid.
 - Jika izin lokasi ditolak atau GPS tidak tersedia, aplikasi memberi informasi dan menahan pengiriman sampai izin diberikan serta GPS tersedia. Pengiriman tanpa lokasi tidak diperbolehkan.
 - User dapat memeriksa kembali data sebelum mengirim laporan.
-- Nomor laporan dibuat otomatis oleh database dengan format `BR-YYYYMMDD-XXXX`; urutan `XXXX` dimulai dari `0001` setiap tanggal dan bertambah berurutan pada tanggal tersebut. Pembuatan di database harus menjaga keunikan, termasuk saat laporan dikirim bersamaan. Nomor tidak dapat diubah User maupun Admin.
+- Nomor laporan dibuat otomatis oleh database dengan format `BR-YYYYMMDD-XXXX`; tanggal dan pengulangan urutan harian mengikuti zona waktu Asia/Makassar. Urutan `XXXX` dimulai dari `0001` setiap tanggal dan bertambah berurutan pada tanggal tersebut. Pembuatan di database harus menjaga keunikan, termasuk saat laporan dikirim bersamaan. Nomor tidak dapat diubah User maupun Admin.
 - Setelah berhasil dikirim, laporan disimpan ke database dengan status awal **Menunggu Verifikasi**.
-- Batas jumlah foto per laporan, kompresi/resolusi foto, dan batas penyimpanan keseluruhan ditetapkan pada tahap implementasi.
+- Kompresi/resolusi foto, batas penyimpanan keseluruhan, model penyimpanan multi-foto, dan pemulihan upload parsial ditetapkan pada tahap implementasi tanpa melampaui batas maksimal lima foto per laporan.
 
 #### FR-USER-04 — Riwayat Laporan
 
@@ -247,6 +247,7 @@ Admin yang berwenang atas laporan berdasarkan wilayah tugas dapat mengubah statu
 - User hanya dapat membaca riwayat tindak lanjut laporan miliknya. Admin sesuai wilayah dapat membaca dan menambahkan tindak lanjut; riwayat yang tersimpan tidak dapat diubah atau dihapus secara langsung.
 - Foto profil, foto laporan, dan dokumentasi tindak lanjut disimpan dalam Supabase Storage privat. Media tidak boleh diakses publik dan akses file memerlukan autentikasi serta pemeriksaan kewenangan sesuai kepemilikan atau wilayah.
 - User dan Admin tidak dapat menghapus laporan atau medianya. Penghapusan permanen hanya dapat dilakukan melalui mekanisme pengelolaan sistem dengan kewenangan khusus.
+- Rincian kebijakan retensi, pengarsipan, dan prosedur penghapusan permanen ditunda di luar implementasi UAS. Data tidak dihapus otomatis selama sistem masih digunakan; penundaan ini tidak memberi User atau Admin hak menghapus laporan/media.
 - Detail teknis kebijakan RLS, struktur bucket, signed URL, dan akses Storage ditetapkan pada tahap implementasi tanpa melonggarkan aturan di atas.
 
 ### 8.3 Kinerja dan Penanganan Kondisi
@@ -256,7 +257,7 @@ Admin yang berwenang atas laporan berdasarkan wilayah tugas dapat mengubah statu
 - Sistem menyediakan empty state saat data belum tersedia.
 - Pengiriman laporan memberi informasi berhasil atau gagal.
 - Jika izin lokasi ditolak atau GPS tidak tersedia, sistem memberi informasi dan menahan pengiriman sampai koordinat yang valid tersedia.
-- Detail validasi akurasi/timeout GPS, pesan kesalahan, dan mekanisme percobaan ulang ditetapkan pada tahap implementasi.
+- Percobaan ulang dilakukan secara manual oleh pengguna, bukan otomatis. Kondisi penawaran retry, nilai timeout/akurasi GPS, penanganan operasi parsial, dan pencegahan laporan ganda memerlukan rincian teknis lanjutan; mekanisme ini tidak boleh menyebabkan laporan ganda atau menyatakan operasi yang belum terkonfirmasi sebagai berhasil.
 
 ### 8.4 Kompatibilitas
 
@@ -270,7 +271,7 @@ Admin yang berwenang atas laporan berdasarkan wilayah tugas dapat mengubah statu
 - Aplikasi meminta izin akses lokasi dan kamera.
 - User diberi informasi tentang penggunaan foto dan lokasi.
 - Informasi lokasi hanya tersedia bagi pihak yang memiliki hak akses.
-- Laporan, foto, dan riwayat tindak lanjut tidak dihapus otomatis selama sistem masih digunakan. Durasi retensi, pengarsipan, dan prosedur penghapusan permanen ditetapkan pada tahap implementasi.
+- Laporan, foto, dan riwayat tindak lanjut tidak dihapus otomatis selama sistem masih digunakan. Rincian retensi, pengarsipan, dan prosedur penghapusan permanen ditunda di luar implementasi UAS.
 
 ## 9. Teknologi
 
@@ -357,13 +358,13 @@ Notifikasi di dalam aplikasi ditampilkan untuk User dan Admin sesuai kewenangan 
 
 ### 10.5 Validasi, Akses, dan Retensi Data
 
-- **Laporan:** judul wajib 5–100 karakter; kategori wajib dipilih; deskripsi/kronologi wajib 20–1.000 karakter. Minimal satu foto laporan wajib berformat JPG, JPEG, atau PNG, maksimal 5 MB per foto. Koordinat wajib tersedia; latitude berada pada rentang -90 sampai 90, longitude -180 sampai 180, dan nilai kosong atau `0,0` tidak valid.
+- **Laporan:** judul wajib 5–100 karakter; kategori wajib dipilih; deskripsi/kronologi wajib 20–1.000 karakter. Minimal satu dan maksimal lima foto laporan, berformat JPG, JPEG, atau PNG, maksimal 5 MB per foto. Koordinat wajib tersedia; latitude berada pada rentang -90 sampai 90, longitude -180 sampai 180, dan nilai kosong atau `0,0` tidak valid.
 - **Profil dan kontak:** email dan nomor telepon divalidasi sesuai format. Perubahan email harus melalui proses verifikasi. Foto profil dan foto tindak lanjut opsional.
 - **Tindak lanjut:** catatan maksimal 1.000 karakter; alasan penolakan wajib dengan panjang maksimal 500 karakter.
 - **Hak akses:** User hanya membaca laporan miliknya dan tidak mengubah status, mengubah, atau menghapus laporan setelah dikirim. Admin membaca dan mengelola laporan sesuai wilayah tugas, tetapi tidak menghapus laporan atau media. User hanya membaca tindak lanjut laporan miliknya; Admin pada wilayah terkait dapat membaca dan menambahkan tindak lanjut. Notifikasi hanya dapat dikelola pemiliknya.
 - **Media:** foto profil, foto laporan, dan foto tindak lanjut berada pada bucket privat Supabase Storage. Akses harus diautentikasi dan diotorisasi sesuai pemilik laporan atau wilayah tugas Admin; akses publik tidak diperbolehkan.
-- **Retensi:** laporan, foto, dan riwayat tindak lanjut tidak dihapus otomatis selama sistem masih digunakan. User/Admin tidak dapat menghapus data tersebut; penghapusan permanen hanya melalui mekanisme pengelolaan sistem dengan kewenangan khusus. Durasi, pengarsipan, dan prosedur penghapusan ditetapkan pada tahap implementasi.
-- **Rincian implementasi yang ditunda:** format/ukuran ditetapkan di atas, sedangkan jumlah foto, kompresi/resolusi, batas total penyimpanan, akurasi/timeout GPS, pesan kesalahan, mekanisme retry, detail kebijakan RLS, struktur bucket, signed URL, dan mekanisme pemetaan lokasi ke wilayah tugas ditetapkan pada tahap implementasi.
+- **Retensi:** laporan, foto, dan riwayat tindak lanjut tidak dihapus otomatis selama sistem masih digunakan. User/Admin tidak dapat menghapus data tersebut; penghapusan permanen hanya melalui mekanisme pengelolaan sistem dengan kewenangan khusus. Rincian retensi, pengarsipan, dan prosedur penghapusan ditunda di luar implementasi UAS.
+- **Rincian implementasi yang ditunda:** model penyimpanan multi-foto, kompresi/resolusi, batas total penyimpanan, kondisi retry manual, akurasi/timeout GPS, detail kebijakan RLS, struktur bucket, signed URL, dan mekanisme pemetaan lokasi ke wilayah tugas ditetapkan pada tahap implementasi tanpa melampaui keputusan produk di atas.
 
 ## 11. Kebutuhan Antarmuka
 

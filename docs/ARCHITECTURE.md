@@ -16,7 +16,7 @@ Provider
   └── integrasi notifikasi ── notifikasi dalam aplikasi / FCM
 ```
 
-Jalur teknis pengiriman FCM, paket Flutter untuk state management/routing/Supabase, dan detail layanan eksternal yang belum ditetapkan PRD tetap perlu dikonfirmasi sebelum dipilih.
+Pilihan dasar Provider, GoRouter, `supabase_flutter`, `flutter_map`, OpenStreetMap, dan pengiriman push FCM melalui server telah disetujui kelompok. Provider tile tertentu, versi paket, konfigurasi layanan, dan detail operasional yang belum disetujui tetap ditunda; lihat bagian 14.
 
 ## 2. Arsitektur Screen–Provider–Repository
 
@@ -129,7 +129,7 @@ test/
     profile/
 ```
 
-Gunakan struktur lebih sederhana bila jumlah kode masih kecil; jangan membuat folder kosong atau abstraksi yang tidak dibutuhkan. Satu Repository laporan dapat dipakai oleh layar User dan Admin dengan aturan akses server yang berbeda. Paket router, Provider/state management, dan Supabase client belum dipilih di proyek dan harus dikonfirmasi sebelum menambah dependency.
+Gunakan struktur lebih sederhana bila jumlah kode masih kecil; jangan membuat folder kosong atau abstraksi yang tidak dibutuhkan. Satu Repository laporan dapat dipakai oleh layar User dan Admin dengan aturan akses server yang berbeda. Pilihan paket dasar yang disetujui adalah Provider untuk state management, GoRouter untuk routing, dan `supabase_flutter` untuk client Supabase. Versi paket serta detail pemakaian REST API tetap mengikuti kebutuhan implementasi dan tidak ditetapkan oleh keputusan ini.
 
 ## 4. Pemetaan Halaman Fungsional
 
@@ -166,20 +166,20 @@ Review laporan, edit profil, dan ubah password merupakan pemetaan kebutuhan yang
 - Registrasi terbuka hanya untuk User. Role tidak dapat dipilih atau diubah sendiri. Akun Admin dan wilayah tugasnya ditetapkan melalui pengelolaan sistem.
 - Aplikasi hanya memiliki dua role: `user` dan `admin`. Pengelola sistem untuk penetapan akun/wilayah dan penghapusan permanen adalah mekanisme operasional di luar role pengguna aplikasi.
 - Akses route berdasarkan role meningkatkan UX, tetapi tidak menjadi pengamanan data. RLS dan otorisasi backend wajib membatasi akses meskipun seseorang memanggil API di luar UI.
-- User hanya dapat membaca laporan miliknya. Admin hanya membaca/mengelola laporan yang berada dalam wilayah tugasnya. Cara mencocokkan koordinat laporan dengan wilayah tugas belum ditentukan PRD dan perlu dikonfirmasi sebelum implementasi.
+- User hanya dapat membaca laporan miliknya. Admin hanya membaca/mengelola laporan yang berada dalam wilayah tugasnya. Kelompok menyetujui representasi wilayah Admin dengan `region_id` dan batas wilayah poligon, serta penegakan akses di database. Sumber geometri, sistem koordinat, relasi tepat ke akun Admin, dan implementasi pencocokan spasial masih ditunda.
 - Perubahan email wajib melalui proses verifikasi. Perubahan password melalui alur terpisah dari Edit Profil.
 
 ## 6. Alur Pengiriman Laporan, Foto, dan GPS
 
 1. User membuka **Buat Laporan** dan mengisi judul (5–100 karakter), kategori wajib, serta kronologi (20–1.000 karakter).
-2. User memilih atau mengambil minimal satu foto. Terima JPG/JPEG/PNG, maksimal 5 MB per foto. Foto profil dan dokumentasi tindak lanjut opsional.
+2. User memilih atau mengambil minimal satu dan maksimal lima foto laporan. Terima JPG/JPEG/PNG, maksimal 5 MB per foto. Foto profil dan dokumentasi tindak lanjut opsional.
 3. Aplikasi meminta permission kamera/lokasi ketika diperlukan dan menjelaskan kegunaannya.
 4. GPS harus menyediakan latitude -90 sampai 90 dan longitude -180 sampai 180. Koordinat kosong atau `0,0` tidak valid. Jika permission ditolak atau GPS belum tersedia, beri informasi dan jangan izinkan laporan dikirim; jangan mengarang lokasi atau mengganti dengan input manual.
 5. Sebelum pengiriman, Provider memvalidasi semua field dan memungkinkan User memeriksa data.
-6. Repository mengoordinasikan penyimpanan media secara privat dan penyimpanan laporan di PostgreSQL. Database membuat `report_number` unik dengan format `BR-YYYYMMDD-XXXX`, urutan dimulai `0001` setiap tanggal. Status awal adalah **Menunggu Verifikasi**.
+6. Repository mengoordinasikan penyimpanan media secara privat dan penyimpanan laporan di PostgreSQL. Database membuat `report_number` unik dengan format `BR-YYYYMMDD-XXXX`, urutan dimulai `0001` setiap tanggal berdasarkan zona waktu Asia/Makassar. Status awal adalah **Menunggu Verifikasi**.
 7. User menerima notifikasi laporan berhasil dikirim. Admin yang wilayah tugasnya sesuai dengan lokasi laporan menerima pemberitahuan laporan baru.
 
-Urutan upload media terhadap insert laporan, penanganan upload gagal/berkas yatim, batas jumlah foto, kompresi/resolusi, dan batas total penyimpanan belum ditentukan. Detail tersebut harus disepakati pada implementasi tanpa membuat media publik atau mengubah aturan foto wajib.
+Kelompok menyetujui batas satu sampai lima foto per laporan dan ukuran maksimal 5 MB per foto. Struktur penyimpanan (termasuk apakah diperlukan tabel terpisah), urutan upload terhadap insert laporan, penanganan upload gagal/berkas yatim, kompresi/resolusi, dan batas total penyimpanan masih ditunda. Jangan menganggap `report_photos` atau alur upload parsial tertentu sudah dipilih.
 
 ## 7. Verifikasi dan Tindak Lanjut Admin
 
@@ -190,7 +190,7 @@ Urutan upload media terhadap insert laporan, penanganan upload gagal/berkas yati
 5. Foto tindak lanjut opsional dan disimpan privat. Riwayat yang telah tersimpan tidak dapat diedit atau dihapus langsung oleh User/Admin.
 6. User menerima notifikasi di dalam aplikasi dan push notification atas laporan terkirim dan perubahan status. Push notification laporan baru diberikan kepada Admin yang wilayah tugasnya sesuai.
 
-Detail transaksi antara perubahan status, penyimpanan notifikasi, dan pengiriman FCM serta kebijakan retry/duplikasi belum ditentukan; jangan menganggap layanan push selalu berhasil hanya karena perubahan database berhasil.
+Notifikasi aplikasi disimpan di PostgreSQL/Supabase dan push FCM dikirim melalui server. Detail transaksi antara perubahan status, penyimpanan notifikasi, dan pengiriman push, token, retry, serta pencegahan duplikasi delivery masih ditunda; jangan menganggap push selalu berhasil hanya karena perubahan database berhasil.
 
 ## 8. Navigasi per Role
 
@@ -214,8 +214,8 @@ Route login/registrasi tersedia sebelum sesi aktif. Jangan menampilkan menu atau
 | REST API | Batas komunikasi/pengambilan data sebagaimana dicantumkan PRD; pilihan client/API spesifik belum ditetapkan. |
 | Image Picker | Mengambil foto kamera atau galeri; validasi JPG/JPEG/PNG dan ukuran maksimal 5 MB diterapkan sebelum upload. |
 | Geolocator/GPS | Meminta izin ketika diperlukan dan memperoleh koordinat laporan. Tidak digunakan untuk pelacakan real-time. |
-| Flutter Map + OpenStreetMap | Menampilkan titik laporan untuk Admin. Tile provider spesifik dan cara konfigurasi key (jika perlu) ditentukan kemudian; atribusi wajib dipatuhi. |
-| FCM | Push notification untuk laporan terkirim/status User dan laporan baru bagi Admin sesuai wilayah. Delivery path, registrasi token, dan tanggung jawab client/server perlu dikonfirmasi. |
+| Flutter Map + OpenStreetMap | Menampilkan titik laporan untuk Admin. Pilihan `flutter_map` dan OpenStreetMap disetujui. Tile provider spesifik dan cara konfigurasi key (jika perlu) masih ditunda; ketentuan penggunaan dan atribusi wajib dipatuhi. |
+| FCM | Push notification untuk laporan terkirim/status User dan laporan baru bagi Admin sesuai wilayah. Push dikirim melalui server dan notifikasi aplikasi disimpan di PostgreSQL/Supabase. Pemicu server, registrasi/refresh token, serta penanganan kegagalan masih ditunda. |
 
 ## 10. Model Data
 
@@ -229,7 +229,7 @@ Profil terhubung ke `auth.users`: `id` (UUID, primary key), `full_name`, `email`
 
 `id` (UUID, primary key), `report_number` (format dan urutan harian seperti di atas), `reporter_id` (foreign key ke `profiles`), `title`, `category`, `description`, `image_url`, `latitude`, `longitude`, `location_name`, `status`, `created_at`, `updated_at`. User tidak dapat mengubah atau menghapus laporan setelah dikirim.
 
-PRD menamai referensi foto sebagai `image_url`, sementara batas maksimal jumlah foto belum ditentukan. Model penyimpanan untuk lebih dari satu foto perlu dikonfirmasi pada tahap implementasi; jangan menambah tabel atau mengasumsikan bentuk kolom baru terlebih dahulu.
+PRD menamai referensi foto sebagai `image_url`; keputusan produk sekarang mengizinkan satu sampai lima foto laporan. Model penyimpanan untuk banyak foto (termasuk apakah memakai tabel `report_photos`) masih ditunda; jangan mengasumsikan tabel atau bentuk kolom baru sebelum detail tersebut disepakati.
 
 ### `report_updates`
 
@@ -246,9 +246,9 @@ PRD menamai referensi foto sebagai `image_url`, sementara batas maksimal jumlah 
 - **Reports:** User hanya membaca laporan miliknya dan tidak mengubah status/mengubah/menghapus setelah dikirim. Admin hanya membaca dan mengelola laporan pada wilayah tugasnya; Admin tidak menghapus.
 - **Report updates:** User hanya membaca riwayat laporan miliknya. Admin pada wilayah yang sesuai dapat membaca dan menambahkan; User tidak menulis, dan record yang tersimpan tidak diubah/dihapus langsung.
 - **Notifications:** User/Admin hanya membaca dan mengelola notifikasi miliknya sendiri.
-- **Storage:** bucket privat; akses file memerlukan autentikasi serta pemeriksaan kepemilikan atau wilayah. Tidak boleh ada akses publik atau URL yang membuka media tanpa otorisasi.
-- Penghapusan permanen laporan/media hanya melalui mekanisme pengelolaan sistem yang berwenang. Data tidak dihapus otomatis selama sistem masih digunakan; lama retensi/pengarsipan/prosedur permanen ditetapkan pada implementasi.
-- Jangan menaruh API key, token FCM, password, atau Supabase service-role key di aplikasi client, source code, log, atau GitHub. Detail signed URL, struktur bucket, kebijakan RLS konkret, dan otorisasi akses profil foto perlu dikonfirmasi sebelum implementasi.
+- **Storage:** bucket privat; akses file memerlukan autentikasi serta pemeriksaan kepemilikan atau wilayah. Signed URL disetujui sebagai mekanisme akses, tetapi pembuatan, masa berlaku, path, dan kebijakan spesifiknya masih ditunda. Tidak boleh ada akses publik atau URL yang membuka media tanpa otorisasi.
+- Penghapusan permanen laporan/media hanya melalui mekanisme pengelolaan sistem yang berwenang. Data tidak dihapus otomatis selama sistem masih digunakan; rincian retensi/pengarsipan/prosedur permanen ditunda di luar implementasi UAS.
+- Jangan menaruh API key, token FCM, password, atau Supabase service-role key di aplikasi client, source code, log, atau GitHub. RLS aktif, Storage privat, serta otorisasi berdasarkan kepemilikan/wilayah disetujui; struktur bucket/path, policy konkret, masa berlaku signed URL, dan akses foto profil masih ditunda.
 
 ## 12. State UI, Error, dan Koneksi
 
@@ -257,7 +257,7 @@ PRD menamai referensi foto sebagai `image_url`, sementara batas maksimal jumlah 
 - **Error:** Provider menyajikan error yang jelas dan aman tanpa rahasia. Kegagalan koneksi, autentikasi, validasi, permission, upload, atau penyimpanan harus terlihat oleh pengguna dan tidak boleh dilaporkan sebagai sukses.
 - **Submit:** tampilkan status berhasil hanya setelah penyimpanan laporan terkonfirmasi. Jangan mengirim ketika foto atau koordinat wajib belum valid.
 - **Permission:** minta kamera/lokasi saat konteksnya diperlukan. Permission ditolak atau GPS tidak tersedia harus dijelaskan; pengiriman menunggu sampai koordinat tersedia.
-- **Koneksi internet:** Supabase, peta, dan FCM bergantung pada internet/layanan terkait. PRD mewajibkan pesan error koneksi; mode offline, antrean sinkronisasi otomatis, timeout/retry, dan pemulihan partial upload belum diputuskan dan tidak boleh diasumsikan.
+- **Koneksi internet:** Supabase, peta, dan FCM bergantung pada internet/layanan terkait. PRD mewajibkan pesan error koneksi dan retry manual, bukan otomatis. Mode offline, nilai timeout/akurasi, kondisi retry, definisi pencegahan laporan ganda, dan pemulihan partial upload masih ditunda dan tidak boleh diasumsikan.
 
 ## 13. Strategi Testing
 
@@ -268,18 +268,24 @@ PRD menamai referensi foto sebagai `image_url`, sementara batas maksimal jumlah 
 - Jalankan `dart format`, `flutter analyze`, dan `flutter test` sebelum menyelesaikan perubahan kode. Tambahkan test sesuai perubahan dan jangan mengklaim hasil yang belum dijalankan.
 - Jangan menghubungkan test ke data produksi atau memakai media/credential nyata.
 
-## 14. Keputusan Teknis yang Perlu Dikonfirmasi
+## 14. Keputusan Teknis Disetujui dan Detail Deferred
 
-Hal berikut belum ditetapkan PRD atau memang ditunda ke tahap implementasi. Konfirmasikan dengan kelompok sebelum memilih dependency, mengubah skema, atau menerapkan perilaku:
+Kelompok menyetujui keputusan dasar DK-01 sampai DK-13 sebagaimana dicatat pada [Register Keputusan dan Persetujuan Kelompok](TASKS.md#persetujuan-kelompok-dan-status-keputusan) tanggal 2026-12-15. Rincian di bawah tetap deferred; jangan memilih implementasi rinci secara sepihak. Task boleh mengerjakan bagian yang tidak bergantung pada rincian tersebut, tetapi tidak boleh mengunci keputusan yang masih terbuka.
 
-1. Paket state management/Provider, paket routing, dan paket Supabase/REST yang akan digunakan.
-2. Cara menentukan cakupan wilayah dari koordinat laporan dan nilai `wilayah_tugas`; termasuk model wilayah dan pemetaan spasial.
-3. Provider tile OpenStreetMap, ketentuan penggunaan, atribusi pada UI, dan konfigurasi key bila layanan memerlukannya.
-4. Struktur bucket/path, signed URL, kebijakan RLS konkret, serta hak akses foto profil Admin/User.
-5. Skema penyimpanan lebih dari satu foto laporan/tindak lanjut, batas jumlah foto, kompresi/resolusi, dan pembersihan media bila sebagian operasi gagal.
-6. Zona waktu/tanggal untuk nomor `BR-YYYYMMDD-XXXX` dan detail implementasi counter harian yang tetap unik saat operasi bersamaan.
-7. Cara pembuatan notifikasi dalam aplikasi dan pengiriman FCM (termasuk registrasi/refresh token, tanggung jawab client/server, serta perilaku gagal).
-8. Timeout, akurasi, pesan error, dan retry untuk GPS, koneksi, upload, serta operasi sebagian berhasil.
-9. Detail proses verifikasi perubahan email, Ubah Password, retensi/pengarsipan, dan penghapusan permanen oleh mekanisme pengelolaan sistem.
+| DK | Keputusan teknis yang disetujui | Detail yang masih deferred |
+|---|---|---|
+| DK-01 | Gunakan Provider untuk state management, GoRouter untuk routing, `supabase_flutter` untuk client Supabase, dalam pola Screen–Provider–Repository. | Versi paket dan detail client REST yang belum ditetapkan. |
+| DK-02 | Gunakan `region_id` dan batas wilayah poligon; database tetap menegakkan akses Admin berdasarkan wilayah. | Sumber dan sistem koordinat geometri, relasi wilayah ke akun Admin, pemetaan spasial, serta bentuk policy konkret. |
+| DK-03 | Gunakan `flutter_map` dan OpenStreetMap untuk peta. | Tile provider, ketentuan layanan spesifik, atribusi UI, dan kebutuhan/configuration key. |
+| DK-04 | Terapkan RLS, Storage bucket privat, signed URL, dan otorisasi berdasarkan kepemilikan/wilayah. | Struktur bucket/path, policy RLS, validasi otorisasi, hak akses tiap jenis foto, serta masa berlaku signed URL. |
+| DK-05 | Laporan memiliki minimal satu dan maksimal lima foto; JPG/JPEG/PNG, maksimal 5 MB per foto. | Skema multi-foto (termasuk pilihan tabel), urutan operasi, pemulihan upload parsial/berkas yatim, kompresi/resolusi, dan batas total penyimpanan. |
+| DK-06 | Nomor laporan menggunakan `BR-YYYYMMDD-XXXX`, counter harian aman terhadap konkurensi, zona waktu Asia/Makassar. | Mekanisme database konkret untuk counter dan penanganan kegagalan/transaksi. |
+| DK-07 | Notifikasi aplikasi disimpan pada PostgreSQL/Supabase; push FCM dikirim melalui server. | Mekanisme pemicu/server, registrasi dan refresh token, transaksi, retry, serta deduplikasi delivery. |
+| DK-08 | Terapkan validasi GPS dan penanganan error sesuai PRD; retry dilakukan manual, bukan otomatis. | Nilai timeout/akurasi, kapan retry ditawarkan, penanganan partial success, dan definisi “laporan ganda” (idempotensi atau deteksi laporan serupa). |
+| DK-09 | Verifikasi email menggunakan Supabase Auth. | Rincian langkah, callback, kedaluwarsa, pembatalan, dan pemulihan kegagalan verifikasi. |
+| DK-10 | Perubahan password menggunakan Supabase Auth dan alurnya terpisah dari Edit Profil. | Detail UI, validasi, error, serta perilaku sesi setelah perubahan. |
+| DK-11 | User/Admin tidak menghapus laporan; penghapusan permanen hanya melalui mekanisme pengelolaan khusus. Detail kebijakan retensi tidak masuk implementasi UAS. | Durasi retensi, pengarsipan, dan prosedur penghapusan permanen ditunda di luar UAS. Tidak ada penghapusan otomatis saat sistem digunakan; keputusan ini tidak membuka fitur hapus dalam aplikasi. |
+| DK-12 | Gunakan konfigurasi environment dan `.env.example` berisi placeholder; `.env` diabaikan Git; Supabase Service Role Key tidak boleh ada di aplikasi Flutter. | Pola/path konfigurasi final serta penyesuaian `.gitignore` agar template aman dapat dilacak tanpa melacak `.env` aktif. |
+| DK-13 | Akun Admin dibuat melalui mekanisme aman di luar registrasi publik; setiap Admin memiliki wilayah tugas; aplikasi tetap hanya memiliki role User dan Admin. | Prosedur provisioning, pengelolaan batas wilayah, dan penyiapan akun test. |
 
-Keputusan-keputusan tersebut tidak mengubah role atau fitur yang sudah ditetapkan PRD; jangan mengisi kekosongan dengan fitur/aturan tambahan tanpa persetujuan kelompok.
+Rincian deferred menjadi blocker hanya bagi bagian task yang memerlukannya. Misalnya, tile provider memblokir integrasi tile pada T11, skema/upload multi-foto memblokir penyimpanan media pada T03/T06, dan policy/Storage konkret memblokir akses media produksi pada task terkait. Lihat kolom blocker per DK di [TASKS.md](TASKS.md); jangan menambah role, fitur penghapusan di aplikasi, atau aturan produk lain.

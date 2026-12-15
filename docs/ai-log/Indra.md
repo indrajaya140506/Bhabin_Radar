@@ -4,6 +4,112 @@
 
 ## Catatan Aktivitas
 
+## Task: T01 - Mencatat persetujuan dan menyelesaikan register DK
+
+- **Tanggal:** 2026-12-15
+- **ID Task:** T01
+
+### Prompt asli
+
+```text
+Lanjutkan penyelesaian Task T01 Bhabin Radar.
+
+KONTEKS:
+Kelompok telah memberikan persetujuan terhadap proposal keputusan implementasi DK-01 sampai DK-13 yang sebelumnya disusun oleh Indra.
+
+TUGAS:
+
+1. Periksa seluruh DK-01 sampai DK-13 pada docs/TASKS.md.
+2. Catat persetujuan kelompok berdasarkan keputusan yang benar-benar telah disetujui.
+3. Jangan menganggap detail teknis yang belum ditentukan sebagai keputusan final.
+4. Perbarui status DK sesuai hasil persetujuan.
+5. Perbarui docs/PRD.md jika ada perubahan aturan produk yang disetujui.
+6. Perbarui docs/ARCHITECTURE.md untuk keputusan teknis yang telah disetujui.
+7. Pertahankan semua batasan PRD, terutama dua role User dan Admin.
+8. Jangan menambahkan fitur di luar ruang lingkup Bhabin Radar.
+9. Catat keputusan yang masih memerlukan detail lanjutan sebagai Deferred atau Terbuka, beserta dampak dan task yang terblokir.
+10. Tambahkan catatan persetujuan kelompok yang memuat tanggal, keputusan, dan referensi dokumentasi. Jangan mengarang nama anggota atau bukti persetujuan.
+11. Periksa kembali kontrak pembagian modul dan dependency task.
+12. Periksa AI Log Indra. Pastikan kontribusi dan prompt tercatat dengan benar.
+SETELAH ITU:
+
+- Audit seluruh acceptance criteria T01.
+- Jika semua kriteria terpenuhi, ubah status T01 menjadi Selesai.
+- Jika masih ada kriteria yang belum terpenuhi, jangan memaksakan status Selesai.
+- Jalankan pemeriksaan dokumentasi dan git diff --check.
+- Jangan commit atau push dahulu.
+Berikan laporan lengkap mengenai keputusan yang disahkan, perubahan PRD, perubahan ARCHITECTURE, perubahan TASKS, blocker yang tersisa, serta status akhir T01.
+```
+
+### Ringkasan tindakan
+
+1. Mencatat persetujuan dasar DK-01 sampai DK-13 berdasarkan pernyataan pemohon, tanpa mengarang peserta atau bukti rapat.
+2. Memperbarui PRD untuk batas lima foto, zona waktu Asia/Makassar, retry manual, dan penundaan kebijakan retensi.
+3. Memperbarui ARCHITECTURE/TASKS untuk keputusan teknis, detail Deferred, blocker, dependency, dan kontrak modul; menandai T01 Selesai.
+4. Menambahkan catatan aktivitas ini; tidak mengubah kode, dependency, atau melakukan commit/push.
+
+### File dibuat atau diubah
+
+- `docs/PRD.md`
+- `docs/ARCHITECTURE.md`
+- `docs/TASKS.md`
+- `docs/ai-log/Indra.md`
+
+### Verifikasi Mahasiswa
+
+## Task: T01 - Audit akhir register keputusan
+
+- **Tanggal:** 2026-12-15
+- **ID Task:** T01
+
+### Prompt asli
+
+```text
+Lakukan audit akhir Task T01 pada project Bhabin Radar.
+
+Gunakan dokumen:
+
+- `docs/TASKS.md`
+- `docs/PRD.md`
+- `docs/ARCHITECTURE.md`
+- `AGENTS.md`
+Konteks:
+Proposal DK-01 sampai DK-13 sudah disusun lengkap, termasuk kesesuaian PRD/ARCHITECTURE, dampak aturan produk, konflik, dan tindak lanjut.
+
+Tugas:
+
+1. Audit seluruh acceptance criteria T01.
+2. Pastikan seluruh DK-01 sampai DK-13 tercatat dan konsisten.
+3. Pastikan proposal tidak dianggap sebagai keputusan yang sudah disetujui.
+4. Pastikan keputusan yang belum disepakati tetap berstatus terbuka.
+5. Pastikan blocker untuk task yang bergantung pada DK tetap tercatat.
+6. Periksa AI Log Indra dan pastikan kontribusi serta prompt tercatat dengan benar.
+7. Periksa branch dan perubahan Git tanpa melakukan commit atau push.
+8. Jangan mengubah PRD, ARCHITECTURE, kode, atau status keputusan secara sepihak.
+Berikan laporan:
+
+- Acceptance criteria yang terpenuhi.
+- Acceptance criteria yang belum terpenuhi.
+- File yang berubah.
+- Hasil pemeriksaan dokumentasi.
+- Status Git dan branch.
+- Apakah T01 layak dinyatakan selesai atau masih terblokir.
+Jangan mengarang persetujuan kelompok dan jangan menandai T01 selesai jika acceptance criteria belum terpenuhi.
+```
+
+### Ringkasan tindakan
+
+1. Memeriksa acceptance criteria T01, Register DK-01 sampai DK-13, proposal, blocker, dan kontrak modul terhadap dokumen sumber.
+2. Memastikan prompt/kontribusi T01 tercatat di AI Log dan status DK tetap belum ditetapkan.
+3. Mengonfirmasi branch serta diff tanpa melakukan commit atau push; T01 masih menunggu persetujuan kelompok.
+4. Tidak mengubah PRD, ARCHITECTURE, kode, TASKS, atau status keputusan.
+
+### File dibuat atau diubah
+
+- `docs/ai-log/Indra.md`
+
+### Verifikasi Mahasiswa
+
 ## Task: T01 - Menelaah proposal keputusan DK-01 sampai DK-13
 
 - **Tanggal:** 2026-12-15
