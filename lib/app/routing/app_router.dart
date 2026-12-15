@@ -1,0 +1,128 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../navigation/role_navigation_shell.dart';
+import '../screens/login_screen.dart';
+import '../screens/navigation_placeholder_screen.dart';
+import '../screens/register_screen.dart';
+import 'app_routes.dart';
+import 'session_provider.dart';
+
+GoRouter createAppRouter(
+  SessionProvider sessionProvider, {
+  String initialLocation = AppRoutes.login,
+}) {
+  return GoRouter(
+    initialLocation: initialLocation,
+    refreshListenable: sessionProvider,
+    redirect: (context, state) {
+      final path = state.uri.path;
+      final session = sessionProvider.session;
+      final isPublicRoute =
+          path == AppRoutes.login || path == AppRoutes.register;
+
+      if (session == null) {
+        return isPublicRoute ? null : AppRoutes.login;
+      }
+
+      final homeRoute = _homeRouteForRole(session.role);
+      if (isPublicRoute) {
+        return homeRoute;
+      }
+      if (path.startsWith('/user/') && session.role != AppRole.user) {
+        return homeRoute;
+      }
+      if (path.startsWith('/admin/') && session.role != AppRole.admin) {
+        return homeRoute;
+      }
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      ShellRoute(
+        builder: (context, state, child) => RoleNavigationShell(
+          role: AppRole.user,
+          location: state.uri.path,
+          child: child,
+        ),
+        routes: [
+          GoRoute(
+            path: AppRoutes.userHome,
+            builder: (context, state) =>
+                const NavigationPlaceholderScreen(title: 'Home'),
+          ),
+          GoRoute(
+            path: AppRoutes.userReports,
+            builder: (context, state) =>
+                const NavigationPlaceholderScreen(title: 'Laporan'),
+          ),
+          GoRoute(
+            path: AppRoutes.userHistory,
+            builder: (context, state) =>
+                const NavigationPlaceholderScreen(title: 'Riwayat'),
+          ),
+          GoRoute(
+            path: AppRoutes.userNotifications,
+            builder: (context, state) =>
+                const NavigationPlaceholderScreen(title: 'Notifikasi'),
+          ),
+          GoRoute(
+            path: AppRoutes.userProfile,
+            builder: (context, state) =>
+                const NavigationPlaceholderScreen(title: 'Profil'),
+          ),
+        ],
+      ),
+      ShellRoute(
+        builder: (context, state, child) => RoleNavigationShell(
+          role: AppRole.admin,
+          location: state.uri.path,
+          child: child,
+        ),
+        routes: [
+          GoRoute(
+            path: AppRoutes.adminDashboard,
+            builder: (context, state) =>
+                const NavigationPlaceholderScreen(title: 'Dashboard'),
+          ),
+          GoRoute(
+            path: AppRoutes.adminReports,
+            builder: (context, state) =>
+                const NavigationPlaceholderScreen(title: 'Data Laporan'),
+          ),
+          GoRoute(
+            path: AppRoutes.adminMap,
+            builder: (context, state) =>
+                const NavigationPlaceholderScreen(title: 'Peta Lokasi'),
+          ),
+          GoRoute(
+            path: AppRoutes.adminNotifications,
+            builder: (context, state) =>
+                const NavigationPlaceholderScreen(title: 'Notifikasi'),
+          ),
+          GoRoute(
+            path: AppRoutes.adminProfile,
+            builder: (context, state) =>
+                const NavigationPlaceholderScreen(title: 'Profil'),
+          ),
+        ],
+      ),
+    ],
+    errorBuilder: (context, state) =>
+        const Scaffold(body: Center(child: Text('Halaman tidak ditemukan'))),
+  );
+}
+
+String _homeRouteForRole(AppRole role) {
+  return switch (role) {
+    AppRole.user => AppRoutes.userHome,
+    AppRole.admin => AppRoutes.adminDashboard,
+  };
+}

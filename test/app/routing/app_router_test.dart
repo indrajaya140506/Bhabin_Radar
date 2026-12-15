@@ -1,0 +1,220 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+
+import 'package:bhabin_radar/app/app.dart';
+import 'package:bhabin_radar/app/routing/app_routes.dart';
+import 'package:bhabin_radar/app/routing/session_provider.dart';
+
+void main() {
+  group('App routing', () {
+    testWidgets(
+      'unauthenticated access to a protected route redirects to login',
+      (tester) async {
+        await _pumpApp(tester, initialLocation: AppRoutes.userHistory);
+
+        expect(find.byKey(const ValueKey('login-screen')), findsOneWidget);
+        expect(find.byKey(const ValueKey('register-screen')), findsNothing);
+      },
+    );
+
+    testWidgets('registration is public and returns to login', (tester) async {
+      await _pumpApp(tester, initialLocation: AppRoutes.register);
+
+      expect(find.byKey(const ValueKey('register-screen')), findsOneWidget);
+      expect(
+        find.textContaining('Registrasi Admin tidak tersedia'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('back-to-login')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('login-screen')), findsOneWidget);
+    });
+
+    testWidgets('User sees only User destinations and can navigate them', (
+      tester,
+    ) async {
+      await _pumpApp(
+        tester,
+        initialSession: const AppSession(role: AppRole.user),
+        initialLocation: AppRoutes.userHome,
+      );
+
+      final navigationBar = find.byType(NavigationBar);
+      for (final label in [
+        'Home',
+        'Laporan',
+        'Riwayat',
+        'Notifikasi',
+        'Profil',
+      ]) {
+        expect(
+          find.descendant(of: navigationBar, matching: find.text(label)),
+          findsOneWidget,
+        );
+      }
+
+      expect(
+        find.descendant(of: navigationBar, matching: find.text('Dashboard')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: navigationBar, matching: find.text('Data Laporan')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: navigationBar, matching: find.text('Peta Lokasi')),
+        findsNothing,
+      );
+
+      await tester.tap(
+        find.descendant(of: navigationBar, matching: find.text('Riwayat')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('page-title-Riwayat')), findsOneWidget);
+    });
+
+    testWidgets('Admin sees only Admin destinations', (tester) async {
+      await _pumpApp(
+        tester,
+        initialSession: const AppSession(role: AppRole.admin),
+        initialLocation: AppRoutes.adminDashboard,
+      );
+
+      final navigationBar = find.byType(NavigationBar);
+      for (final label in [
+        'Dashboard',
+        'Data Laporan',
+        'Peta Lokasi',
+        'Notifikasi',
+        'Profil',
+      ]) {
+        expect(
+          find.descendant(of: navigationBar, matching: find.text(label)),
+          findsOneWidget,
+        );
+      }
+
+      for (final label in ['Home', 'Laporan', 'Riwayat']) {
+        expect(
+          find.descendant(of: navigationBar, matching: find.text(label)),
+          findsNothing,
+        );
+      }
+
+      await tester.tap(
+        find.descendant(of: navigationBar, matching: find.text('Peta Lokasi')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('page-title-Peta Lokasi')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('session changes refresh the protected route', (tester) async {
+      await _pumpApp(tester);
+      final sessionProvider = _sessionProvider(tester);
+
+      sessionProvider.setSession(const AppSession(role: AppRole.admin));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('page-title-Dashboard')),
+        findsOneWidget,
+      );
+
+      sessionProvider.setSession(null);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('login-screen')), findsOneWidget);
+    });
+
+    testWidgets('User is redirected away from Admin routes', (tester) async {
+      await _pumpApp(
+        tester,
+        initialSession: const AppSession(role: AppRole.user),
+        initialLocation: AppRoutes.adminReports,
+      );
+
+      expect(find.byKey(const ValueKey('page-title-Home')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('page-title-Data Laporan')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('Admin is redirected away from User routes', (tester) async {
+      await _pumpApp(
+        tester,
+        initialSession: const AppSession(role: AppRole.admin),
+        initialLocation: AppRoutes.userReports,
+      );
+
+      expect(
+        find.byKey(const ValueKey('page-title-Dashboard')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('page-title-Laporan')), findsNothing);
+    });
+
+    testWidgets('role navigation fits common Android screen sizes', (
+      tester,
+    ) async {
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      for (final size in [
+        const Size(320, 720),
+        const Size(360, 800),
+        const Size(800, 360),
+      ]) {
+        for (final role in AppRole.values) {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1;
+          final initialLocation = switch (role) {
+            AppRole.user => AppRoutes.userHome,
+            AppRole.admin => AppRoutes.adminDashboard,
+          };
+
+          await tester.pumpWidget(
+            BhabinRadarApp.forTesting(
+              initialSession: AppSession(role: role),
+              initialLocation: initialLocation,
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: '$role viewport $size',
+          );
+        }
+      }
+    });
+  });
+}
+
+Future<void> _pumpApp(
+  WidgetTester tester, {
+  AppSession? initialSession,
+  String initialLocation = AppRoutes.login,
+}) async {
+  await tester.pumpWidget(
+    BhabinRadarApp.forTesting(
+      initialSession: initialSession,
+      initialLocation: initialLocation,
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+SessionProvider _sessionProvider(WidgetTester tester) {
+  final context = tester.element(find.byType(MaterialApp));
+  return Provider.of<SessionProvider>(context, listen: false);
+}

@@ -4,6 +4,204 @@
 
 ## Catatan Aktivitas
 
+## Task: T02 - Menyiapkan fondasi aplikasi dan navigasi role
+
+- **Tanggal:** 2026-12-15
+- **ID Task:** T02
+- **Penanggung jawab utama:** Nanda
+- **Pelaksana implementasi:** Komang Indrajaya Darmawiguna (Indra)
+
+### Prompt asli
+
+```text
+# IMPLEMENTASI T02 – BHABIN RADAR
+Kita akan mengerjakan T02 – Menyiapkan Fondasi Aplikasi dan Navigasi Role pada project Flutter BHABIN RADAR.
+
+## 1. KONTEKS PROJECT
+Project: BHABIN RADAR
+Repository: indrajaya140506/Bhabin_Radar
+Framework: Flutter
+Backend: Supabase
+Arsitektur: Screen → Provider → Repository
+
+Penanggung jawab utama berdasarkan docs/TASKS.md: Nanda.
+
+Pelaksana implementasi pada pekerjaan ini: Komang Indrajaya Darmawiguna (Indra).
+
+Catatan: Jangan mengubah penanggung jawab utama T02. Dokumentasikan kontribusi implementasi yang benar-benar dilakukan oleh Indra di AI Log Indra.
+
+## 2. PEMERIKSAAN SEBELUM IMPLEMENTASI
+Sebelum mengubah kode:
+
+1. Baca AGENTS.md.
+2. Baca docs/PRD.md.
+3. Baca docs/ARCHITECTURE.md.
+4. Baca docs/TASKS.md, khususnya T02, DK-01, dan DK-12.
+5. Periksa struktur folder dan seluruh kode Flutter yang sudah ada.
+6. Periksa dependency yang sudah terpasang.
+7. Identifikasi file yang perlu dibuat atau diperbaiki.
+Jangan menghapus atau mengganti implementasi yang sudah benar.
+
+## 3. RUANG LINGKUP T02
+Implementasikan fondasi aplikasi yang terdiri dari:
+
+### A. App Shell
+
+- Siapkan entry point aplikasi melalui lib/main.dart.
+- Siapkan lib/app/app.dart.
+- Atur konfigurasi aplikasi agar mudah dikembangkan.
+- Gunakan pola arsitektur yang telah disepakati.
+
+### B. Routing
+
+- Gunakan GoRouter.
+- Siapkan route Login.
+- Siapkan route Registrasi.
+- Siapkan route User.
+- Siapkan route Admin.
+- Siapkan mekanisme route guard berdasarkan status sesi dan role.
+- Pastikan navigasi dapat diintegrasikan dengan autentikasi nyata dari T03/T04 nanti.
+Gunakan kontrak sesi sementara yang jelas untuk pengujian. Jangan mengklaim autentikasi sudah terhubung ke Supabase.
+
+### C. Navigasi User
+Navigasi User wajib menyediakan:
+
+1. Home
+2. Laporan
+3. Riwayat
+4. Notifikasi
+5. Profil
+
+### D. Navigasi Admin
+Navigasi Admin wajib menyediakan:
+
+1. Dashboard
+2. Data Laporan
+3. Peta Lokasi
+4. Notifikasi
+5. Profil
+Pastikan menu User dan Admin tidak tercampur.
+
+### E. Theme Dasar
+Siapkan theme dasar yang konsisten dan mudah dikembangkan.
+
+Gunakan struktur theme terpusat agar perubahan warna dan komponen visual dapat dilakukan kemudian tanpa mengubah seluruh halaman.
+
+Jangan melakukan redesign besar atau menambahkan fitur di luar PRD.
+
+## 4. BATASAN ARSITEKTUR
+
+- Gunakan Provider sebagai state management.
+- Gunakan GoRouter sebagai routing.
+- Screen hanya berinteraksi dengan Provider.
+- Screen tidak boleh mengakses Supabase atau layanan data secara langsung.
+- Pisahkan tanggung jawab UI, Provider, dan Repository.
+- Route guard hanya untuk navigasi, bukan pengganti keamanan RLS/database.
+- Jangan membuat registrasi Admin publik.
+- Jangan mengerjakan implementasi T03 atau T04.
+- Jangan membuat skema database, RLS, atau autentikasi Supabase palsu.
+- Jangan mengubah aturan bisnis pada PRD.
+- Jangan mengubah file milik task lain tanpa koordinasi.
+
+## 5. STRUKTUR TARGET
+Gunakan struktur berikut jika sesuai dengan kondisi project:
+
+lib/
+main.dart
+app/
+app.dart
+routing/
+app_router.dart
+app_routes.dart
+theme/
+app_theme.dart
+core/
+features/
+
+test/
+app/
+routing/
+
+Sesuaikan dengan ARCHITECTURE.md dan struktur yang sudah tersedia.
+
+## 6. PENGUJIAN WAJIB
+Setelah implementasi:
+
+1. Jalankan dart format.
+2. Jalankan flutter analyze.
+3. Jalankan flutter test.
+4. Buat widget test navigasi User.
+5. Buat widget test navigasi Admin.
+6. Uji route sebelum sesi aktif.
+7. Uji route setelah sesi aktif.
+8. Uji agar menu User tidak muncul pada Admin.
+9. Uji agar menu Admin tidak muncul pada User.
+10. Periksa navigasi pada ukuran layar Android yang didukung.
+Perbaiki error yang ditemukan dan laporkan hasil sebenarnya. Jangan mengklaim test berhasil jika belum dijalankan.
+
+## 7. AI LOG DAN DOKUMENTASI
+Perbarui file AI Log Indra yang sudah digunakan dalam project.
+
+Catat:
+
+- Tanggal pengerjaan.
+- Task ID: T02.
+- Penanggung jawab utama: Nanda.
+- Pelaksana implementasi: Indra.
+- Prompt asli yang digunakan.
+- Ringkasan pekerjaan maksimal 4 baris.
+- Daftar file yang dibuat atau diubah.
+- Hasil pengujian.
+Jangan mengisi bagian verifikasi mahasiswa sebelum Indra benar-benar memeriksa dan menguji hasil implementasi.
+
+Jangan menulis kontribusi Nanda seolah-olah Nanda yang mengerjakan implementasi jika pekerjaan dilakukan oleh Indra.
+
+Jangan mengubah pembagian tugas pada TASKS.md tanpa persetujuan kelompok.
+
+## 8. LAPORAN AKHIR
+Setelah selesai, berikan laporan:
+
+1. Ringkasan implementasi T02.
+2. Daftar file baru.
+3. Daftar file yang diubah.
+4. Hasil flutter analyze.
+5. Hasil flutter test.
+6. Hasil pemeriksaan acceptance criteria.
+7. Kendala dan pekerjaan yang masih tertunda.
+8. Konfirmasi bahwa implementasi tidak mengambil ruang lingkup T03/T04.
+Kerjakan secara bertahap, pertahankan kode yang sudah ada, dan prioritaskan kesesuaian dengan PRD.md, ARCHITECTURE.md, serta TASKS.md.
+```
+
+### Ringkasan pekerjaan
+
+1. Mengganti scaffold counter dengan app shell, theme terpusat, route Login/Registrasi, dan placeholder navigasi role.
+2. Menambahkan route guard berbasis kontrak sesi in-memory yang hanya untuk testing; tidak ada autentikasi Supabase atau registrasi Admin.
+3. Menambahkan Provider dan GoRouter; tidak menambah `supabase_flutter` karena integrasi T03/T04 di luar cakupan T02.
+4. `dart format` bersih; `flutter analyze` tanpa isu; seluruh 9 test `flutter test` lulus; `git diff --check` tanpa temuan.
+
+### File dibuat
+
+- `lib/app/app.dart`
+- `lib/app/navigation/role_navigation_shell.dart`
+- `lib/app/routing/app_router.dart`
+- `lib/app/routing/app_routes.dart`
+- `lib/app/routing/session_provider.dart`
+- `lib/app/screens/login_screen.dart`
+- `lib/app/screens/navigation_placeholder_screen.dart`
+- `lib/app/screens/register_screen.dart`
+- `lib/app/theme/app_theme.dart`
+- `test/app/routing/app_router_test.dart`
+
+### File diubah
+
+- `lib/main.dart`
+- `pubspec.yaml`
+- `pubspec.lock`
+- `test/widget_test.dart`
+- `docs/ai-log/Indra.md`
+
+### Verifikasi Mahasiswa
+
 ## Task: T01 - Mencatat persetujuan dan menyelesaikan register DK
 
 - **Tanggal:** 2026-12-15
