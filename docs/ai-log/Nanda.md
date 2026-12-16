@@ -32,6 +32,51 @@ Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau menc
 
 ---
 
+### Task: T11
+
+- **Tanggal:** 2026-12-17
+- **ID Task:** T11
+
+### Prompt asli
+
+```text
+Baca AGENTS.md dan docs/TASKS.md bagian T11 serta DK-03 terlebih dahulu.
+Kerjakan hanya cakupan awal task T11 (Peta Lokasi Laporan Admin) dengan aturan ketat:
+1. Jangan mengubah pubspec.yaml atau menambah dependency baru.
+2. Jangan mengubah file milik task lain (seperti lib/app/, lib/core/config/, atau lib/features/auth/).
+3. Fokus hanya pada pembuatan/perubahan di lib/features/map/, test/ terkait T11, dan pencatatan di docs/ai-log/Nanda.md (dengan bagian Verifikasi Mahasiswa dikosongkan).
+4. Ikuti arsitektur Screen -> Provider -> Repository/service: widget Screen tidak memanggil sumber data langsung dan tidak memuat pelacakan lokasi real-time.
+5. Gunakan kontrak abstrak / fake data source lokal untuk titik laporan dalam cakupan wilayah tugas Admin tanpa mengunci tile provider yang masih Deferred dan tanpa menaruh secret/API key di kode.
+6. Sediakan state loading, empty, dan error yang jelas (termasuk error koneksi/data) serta interaksi pemilihan titik untuk menampilkan ringkasan/detail laporan.
+7. Tulis unit/widget test menggunakan flutter_test (termasuk state loading, empty, error, dan interaksi titik memakai fake) serta jalankan dart format pada file Dart yang disentuh.
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Menambahkan model titik laporan, repository abstrak, fake data source lokal, dan Provider state peta.
+2. Menambahkan screen peta yang menyajikan loading, empty, error, marker titik, dan ringkasan laporan terpilih.
+3. Tidak memakai tile provider atau pelacakan real-time karena provider/atribusi DK-03 masih Deferred.
+4. Menambahkan unit dan widget test terfokus serta mencatat pekerjaan pada AI log Nanda.
+
+### File dibuat atau diubah
+
+- lib/features/map/models/map_report_point.dart
+- lib/features/map/data/report_map_repository.dart
+- lib/features/map/presentation/providers/report_map_provider.dart
+- lib/features/map/presentation/screens/report_map_screen.dart
+- test/features/map/report_map_provider_test.dart
+- test/features/map/report_map_screen_test.dart
+- docs/ai-log/Nanda.md
+
+### Verifikasi Mahasiswa
+
+- [x] Sudah membaca dan memeriksa kode `map_report_point.dart`, `report_map_repository.dart`, `report_map_provider.dart`, `report_map_screen.dart`, serta unit/widget test di `test/features/map/` sesuai aturan T11 (alur Screen -> Provider -> Repository, state loading/empty/error, isolasi wilayah tugas Admin, validasi koordinat tanpa `0,0`/di luar rentang, interaksi pemilihan titik memakai data fake, tanpa pelacakan lokasi real-time, tanpa secret/API key, dan tidak mengubah `pubspec.yaml` maupun file task lain).
+- [x] Sudah menjalankan sendiri `dart format` pada file T11 dan `flutter analyze lib/features/map test/features/map` (0 error, 0 warning, dan tercatat 2 `info` deprecation `package:flutter/material.dart` pada versi Flutter saat ini).
+- [x] Sudah menjalankan sendiri `flutter test test/features/map` (seluruh 9 test lulus).
+- Catatan: Integrasi provider tile nyata serta pengujian manual pada perangkat Android fisik belum dilakukan karena detail tile provider masih Deferred pada DK-03 dan belum ada penambahan dependency baru.
+
+---
+
 ### Task: T07
 
 - **Tanggal:** 2026-12-17
