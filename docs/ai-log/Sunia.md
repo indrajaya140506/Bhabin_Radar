@@ -4,6 +4,36 @@
 
 ## Catatan Aktivitas
 
+## Task: T12 - Mengaktifkan notifikasi dalam aplikasi User
+
+- **Tanggal:** 2026-12-17
+- **ID Task:** T12 (bagian notifikasi dalam aplikasi User)
+
+### Prompt asli
+
+```text
+lanjut di user notifikasi agar berfungsi
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Menghubungkan menu Notifikasi User ke screen, Provider, dan Repository Supabase yang tersedia.
+2. Menambahkan migration untuk membuat notifikasi atomik saat laporan dibuat atau statusnya berubah, dengan akses baca milik sendiri dan update terbatas pada `is_read`.
+3. Menambahkan test SQL untuk privilege/RLS/trigger dan test routing User; integrasi push FCM tetap mengikuti blocker kontrak server.
+
+### File dibuat atau diubah
+
+- `lib/app/app.dart`
+- `lib/app/routing/app_router.dart`
+- `supabase/migrations/20261217224100_t12_user_notifications.sql`
+- `supabase/tests/20261217224100_t12_user_notifications.sql`
+- `test/app/routing/app_router_test.dart`
+- `docs/ai-log/Sunia.md`
+
+### Verifikasi Mahasiswa
+
+Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
+
 ## Task: T08/T15 - Menghubungkan menu riwayat User
 
 - **Tanggal:** 2026-12-17

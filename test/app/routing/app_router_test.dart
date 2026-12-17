@@ -5,8 +5,28 @@ import 'package:provider/provider.dart';
 import 'package:bhabin_radar/app/app.dart';
 import 'package:bhabin_radar/app/routing/app_routes.dart';
 import 'package:bhabin_radar/app/routing/session_provider.dart';
+import 'package:bhabin_radar/features/notifications/data/notification_repository.dart';
+import 'package:bhabin_radar/features/notifications/models/app_notification.dart';
 import 'package:bhabin_radar/features/reports/data/user_report_repository.dart';
 import '../../support/fake_auth_repository.dart';
+
+class _RouterNotificationRepository implements NotificationRepository {
+  @override
+  Future<List<AppNotification>> fetchNotifications() async => [
+    AppNotification(
+      id: 'notification-1',
+      userId: 'user-1',
+      reportId: 'report-1',
+      title: 'Laporan berhasil dikirim',
+      message: 'Laporan BR-20261217-0001 telah diterima.',
+      isRead: false,
+      createdAt: DateTime.utc(2026, 12, 17, 7),
+    ),
+  ];
+
+  @override
+  Future<void> markAsRead(String notificationId) async {}
+}
 
 class _RouterUserReportRepository implements UserReportRepository {
   @override
@@ -115,6 +135,18 @@ void main() {
       expect(find.byKey(const ValueKey('report-history-list')), findsOneWidget);
       expect(find.text('BR-20261217-0001'), findsOneWidget);
       expect(find.text('Laporan uji riwayat'), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(of: navigationBar, matching: find.text('Notifikasi')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('notification-list')), findsOneWidget);
+      expect(find.text('Laporan berhasil dikirim'), findsOneWidget);
+      expect(
+        find.text('Laporan BR-20261217-0001 telah diterima.'),
+        findsOneWidget,
+      );
 
       await tester.tap(
         find.descendant(of: navigationBar, matching: find.text('Laporan')),
@@ -235,6 +267,7 @@ void main() {
               initialLocation: initialLocation,
               authRepository: FakeAuthRepository(),
               userReportRepository: _RouterUserReportRepository(),
+              notificationRepository: _RouterNotificationRepository(),
             ),
           );
           await tester.pumpAndSettle();
@@ -261,6 +294,7 @@ Future<void> _pumpApp(
       initialLocation: initialLocation,
       authRepository: FakeAuthRepository(),
       userReportRepository: _RouterUserReportRepository(),
+      notificationRepository: _RouterNotificationRepository(),
     ),
   );
   await tester.pumpAndSettle();

@@ -5,6 +5,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/services/image_picker_service.dart';
 import '../../core/services/location_service.dart';
+import '../../features/notifications/data/notification_repository.dart';
+import '../../features/notifications/presentation/providers/notification_provider.dart';
+import '../../features/notifications/presentation/screens/user_notifications_screen.dart';
 import '../../features/reports/data/report_submission_repository.dart';
 import '../../features/reports/data/user_report_repository.dart';
 import '../../features/reports/presentation/providers/report_provider.dart';
@@ -24,6 +27,7 @@ GoRouter createAppRouter(
   SessionProvider sessionProvider, {
   String initialLocation = AppRoutes.login,
   UserReportRepository? userReportRepository,
+  NotificationRepository? notificationRepository,
 }) {
   return GoRouter(
     initialLocation: initialLocation,
@@ -108,7 +112,16 @@ GoRouter createAppRouter(
           GoRoute(
             path: AppRoutes.userNotifications,
             builder: (context, state) =>
-                const NavigationPlaceholderScreen(title: 'Notifikasi'),
+                ChangeNotifierProvider<NotificationProvider>(
+                  create: (_) => NotificationProvider(
+                    repository:
+                        notificationRepository ??
+                        SupabaseNotificationRepository(
+                          Supabase.instance.client,
+                        ),
+                  ),
+                  child: const UserNotificationsScreen(),
+                ),
           ),
           GoRoute(
             path: AppRoutes.userProfile,
