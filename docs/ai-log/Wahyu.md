@@ -426,6 +426,84 @@ Jangan membuat migration sebelum konflik keputusan ini dicatat dan disetujui ses
 ### Verifikasi Mahasiswa
 
 
+### Task: T09 — Implementasi bertahap Data Laporan dan Detail Admin
+
+- **Tanggal:** 2026-12-17
+- **ID Task:** T09
+
+### Prompt asli
+
+```text
+sekarang adalah ganti nya saya membuat T09 . Lanjutkan buat T09 dan sesuaikan dengan Task yang sudah dibuat oleh teman saya sebelumnya. lanjutkan buat T 09 dan catat pekerjaan itu di AI LOG Wahyu.md.
+```
+
+### Klarifikasi implementasi bertahap
+
+```text
+Lanjutkan implementasi T09 secara bertahap dengan tetap menghormati pembagian tugas dan kepemilikan modul.
+
+Ketentuan:
+
+1. *Model laporan T06*
+   - Jangan membuat atau mengubah model laporan bersama milik T06.
+   - Jangan membuat model duplikat yang berpotensi bertentangan.
+   - Gunakan interface atau DTO sementara hanya jika benar-benar diperlukan dan tidak menduplikasi kontrak domain.
+   - Catat dependency terhadap T06.
+
+2. *Routing T02*
+   - Jangan mengubah atau mengambil alih konfigurasi routing yang menjadi tanggung jawab Nanda pada T02.
+   - Siapkan screen dan komponen T09 secara mandiri.
+   - Dokumentasikan route yang dibutuhkan untuk integrasi berikutnya.
+
+3. *Keamanan RLS dan foto*
+   - Jangan membuat policy RLS sendiri.
+   - Jangan mengubah permission database.
+   - Jangan mengakses private Storage secara langsung tanpa kontrak yang disepakati.
+   - Jangan membuat signed URL atau mekanisme akses foto berdasarkan asumsi.
+   - Gunakan mock repository untuk pengujian jika backend belum tersedia.
+
+4. *Implementasi T09*
+   - Kerjakan bagian UI, business logic, validasi, dan testing yang tidak bergantung pada dependency tertunda.
+   - Pastikan tidak mengganggu pekerjaan T06, T02, dan T03.
+   - Jangan menggunakan dummy data sebagai implementasi backend final.
+
+5. *Dokumentasi*
+   - Catat semua dependency yang masih BLOCKED.
+   - Buat daftar kebutuhan integrasi dengan T06, T02, dan T03.
+   - Jangan menandai T09 selesai sepenuhnya sebelum integrasi dan pengujian backend berhasil.
+
+Lakukan audit terlebih dahulu, kemudian implementasikan bagian yang aman tanpa mengubah file milik task lain.
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Mengaudit kontrak T09, model T06 yang belum tersedia, routing T02, serta batas RLS/Storage T03 yang masih Deferred.
+2. Membuat repository Supabase read-only, projection presentasi T09, Provider, dan screen daftar/detail; foto privat dan route integrasi tetap diblokir.
+3. Menambahkan test menggunakan fake repository serta mendokumentasikan blocker dan kebutuhan integrasi T06, T02, T03, dan T10.
+
+### File dibuat atau diubah
+
+- `lib/features/reports/data/admin_report_repository.dart`
+- `lib/features/reports/presentation/providers/admin_report_provider.dart`
+- `lib/features/reports/presentation/screens/admin_report_list_screen.dart`
+- `lib/features/reports/presentation/screens/admin_report_detail_screen.dart`
+- `test/support/fake_admin_report_repository.dart`
+- `test/features/reports/admin_report_test.dart`
+- `docs/TASKS.md`
+- `docs/ai-log/Wahyu.md`
+
+### Verifikasi teknis
+
+- `dart format` pada enam file Dart T09: selesai.
+- `flutter test test/features/reports/admin_report_test.dart`: 7 test lulus.
+- `flutter test`: 33 test lulus.
+- `flutter analyze`: berakhir dengan status gagal karena 15 info deprecation `package:flutter/material.dart`; `flutter analyze --no-fatal-infos` selesai tanpa error/warning, dengan 15 info tersebut.
+- Integrasi Supabase nyata, isolasi RLS lintas wilayah, akses foto privat, signed URL, dan integrasi route belum diuji atau diselesaikan karena keputusan/kontrak terkait masih Deferred.
+- T09 belum selesai sepenuhnya; jangan mengisi Verifikasi Mahasiswa sebelum pemeriksaan manual.
+
+### Verifikasi Mahasiswa
+
+
 ## Template Catatan Aktivitas
 
 ### Task: [ID Task]
