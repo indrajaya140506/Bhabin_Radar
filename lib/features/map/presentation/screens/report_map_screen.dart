@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
+import '../../config/map_tile_config.dart';
 import '../../models/map_report_point.dart';
 import '../providers/report_map_provider.dart';
 
@@ -87,41 +90,88 @@ class _ReportMapContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final points = provider.points;
     return Column(
       children: [
         Expanded(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final bounds = _coordinateBounds(provider.points);
-              return Stack(
-                key: const Key('report-map-loaded'),
-                children: [
-                  Positioned.fill(
-                    child: CustomPaint(painter: _MapGridPainter()),
-                  ),
-                  for (final point in provider.points)
-                    _Marker(
-                      point: point,
-                      bounds: bounds,
-                      canvasWidth: constraints.maxWidth,
-                      canvasHeight: constraints.maxHeight,
-                      selected: identical(provider.selectedPoint, point),
-                      onSelected: () => provider.selectPoint(point),
+          child: Stack(
+            key: const Key('report-map-loaded'),
+            children: [
+              Positioned.fill(
+                child: FlutterMap(
+                  options: MapOptions(
+                    initialCenter: LatLng(
+                      points.first.latitude,
+                      points.first.longitude,
                     ),
-                  const Positioned(
-                    left: 12,
-                    right: 12,
-                    bottom: 8,
-                    child: Text(
-                      'Peta dasar belum aktif. Titik ditampilkan berdasarkan koordinat sampai provider tile disetujui.',
-                      key: Key('report-map-attribution'),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 11),
+                    initialZoom: 13,
+                    initialCameraFit: points.length > 1
+                        ? _cameraFit(points)
+                        : null,
+                    backgroundGridOptions: null,
+                  ),
+                  children: [
+                    TileLayer(
+                      urlTemplate: MapTileConfig.urlTemplate,
+                      userAgentPackageName: MapTileConfig.userAgentPackageName,
+                    ),
+                    MarkerLayer(
+                      markers: [
+                        for (final point in points)
+                          Marker(
+                            point: LatLng(point.latitude, point.longitude),
+                            width: 48,
+                            height: 48,
+                            alignment: Alignment.topCenter,
+                            child: Semantics(
+                              button: true,
+                              label: 'Titik laporan ${point.reportNumber}',
+                              child: IconButton(
+                                key: Key('map-marker-${point.reportNumber}'),
+                                onPressed: () => provider.selectPoint(point),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints.tightFor(
+                                  width: 48,
+                                  height: 48,
+                                ),
+                                icon: Icon(
+                                  Icons.location_on,
+                                  color:
+                                      identical(provider.selectedPoint, point)
+                                      ? Colors.red
+                                      : Colors.blue,
+                                  size: 40,
+                                ),
+                                tooltip: point.reportNumber,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const Positioned(
+                right: 8,
+                bottom: 8,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Color(0xEFFFFFFF),
+                      borderRadius: BorderRadius.all(Radius.circular(4)),
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                      child: Text(
+                        '© OpenStreetMap contributors',
+                        key: Key('report-map-attribution'),
+                        style: TextStyle(fontSize: 11),
+                      ),
                     ),
                   ),
-                ],
-              );
-            },
+                ),
+              ),
+            ],
           ),
         ),
         if (provider.selectedPoint != null)
@@ -133,7 +183,7 @@ class _ReportMapContent extends StatelessWidget {
     );
   }
 
-  _CoordinateBounds _coordinateBounds(List<MapReportPoint> points) {
+  CameraFit _cameraFit(List<MapReportPoint> points) {
     var minLatitude = points.first.latitude;
     var maxLatitude = points.first.latitude;
     var minLongitude = points.first.longitude;
@@ -153,105 +203,24 @@ class _ReportMapContent extends StatelessWidget {
         maxLongitude = point.longitude;
       }
     }
-    return _CoordinateBounds(
-      minLatitude: minLatitude,
-      maxLatitude: maxLatitude,
-      minLongitude: minLongitude,
-      maxLongitude: maxLongitude,
-    );
-  }
-}
 
-class _CoordinateBounds {
-  const _CoordinateBounds({
-    required this.minLatitude,
-    required this.maxLatitude,
-    required this.minLongitude,
-    required this.maxLongitude,
-  });
+    if (minLatitude == maxLatitude) {
+      minLatitude = (minLatitude - 0.01).clamp(-90, 90).toDouble();
+      maxLatitude = (maxLatitude + 0.01).clamp(-90, 90).toDouble();
+    }
+    if (minLongitude == maxLongitude) {
+      minLongitude = (minLongitude - 0.01).clamp(-180, 180).toDouble();
+      maxLongitude = (maxLongitude + 0.01).clamp(-180, 180).toDouble();
+    }
 
-  final double minLatitude;
-  final double maxLatitude;
-  final double minLongitude;
-  final double maxLongitude;
-}
-
-class _Marker extends StatelessWidget {
-  const _Marker({
-    required this.point,
-    required this.bounds,
-    required this.canvasWidth,
-    required this.canvasHeight,
-    required this.selected,
-    required this.onSelected,
-  });
-
-  final MapReportPoint point;
-  final _CoordinateBounds bounds;
-  final double canvasWidth;
-  final double canvasHeight;
-  final bool selected;
-  final VoidCallback onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final xRatio = _normalize(
-      point.longitude,
-      bounds.minLongitude,
-      bounds.maxLongitude,
-    );
-    final yRatio = _normalize(
-      point.latitude,
-      bounds.minLatitude,
-      bounds.maxLatitude,
-    );
-    final left = (canvasWidth - 40) * xRatio;
-    final top = (canvasHeight - 40) * (1 - yRatio);
-    final maxLeft = canvasWidth - 40;
-    final maxTop = canvasHeight - 40;
-    final safeLeft = left < 0
-        ? 0.0
-        : left > maxLeft
-        ? maxLeft
-        : left;
-    final safeTop = top < 0
-        ? 0.0
-        : top > maxTop
-        ? maxTop
-        : top;
-
-    return Positioned(
-      left: safeLeft,
-      top: safeTop,
-      child: Semantics(
-        button: true,
-        label: 'Titik laporan ${point.reportNumber}',
-        child: IconButton(
-          key: Key('map-marker-${point.reportNumber}'),
-          onPressed: onSelected,
-          icon: Icon(
-            Icons.location_on,
-            color: selected ? Colors.red : Colors.blue,
-            size: 40,
-          ),
-          tooltip: point.reportNumber,
-        ),
+    return CameraFit.bounds(
+      bounds: LatLngBounds(
+        LatLng(maxLatitude, minLongitude),
+        LatLng(minLatitude, maxLongitude),
       ),
+      padding: const EdgeInsets.fromLTRB(56, 56, 56, 72),
+      maxZoom: 15,
     );
-  }
-
-  double _normalize(double value, double min, double max) {
-    if (max == min) {
-      return 0.5;
-    }
-    final result = (value - min) / (max - min);
-    if (result < 0) {
-      return 0;
-    }
-    if (result > 1) {
-      return 1;
-    }
-    return result;
   }
 }
 
@@ -287,28 +256,4 @@ class _SelectedReportSummary extends StatelessWidget {
       ),
     );
   }
-}
-
-class _MapGridPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.grey.shade300
-      ..strokeWidth = 1;
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..color = Colors.grey.shade50
-        ..style = PaintingStyle.fill,
-    );
-    for (var x = 0.0; x <= size.width; x += 48) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
-    }
-    for (var y = 0.0; y <= size.height; y += 48) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

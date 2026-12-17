@@ -548,6 +548,66 @@ Pengguna memilih implementasi parsial. Repository bersama T13, routing T02, dan 
 ### Verifikasi Mahasiswa
 
 
+### Task: Aktivasi tile peta laporan
+
+- **Tanggal:** 2026-12-18
+- **ID Task:** Tidak dicantumkan pada prompt
+
+### Prompt asli
+
+```text
+Pada halaman "Peta Lokasi Laporan", titik laporan dan kartu detail sudah tampil dari Supabase, tetapi peta masih berupa grid placeholder dengan teks:
+"Peta dasar belum aktif. Titik ditampilkan berdasarkan koordinat sampai provider tile disetujui."
+
+Tolong periksa implementasi halaman Peta Lokasi dan `pubspec.yaml`:
+1. Cek apakah paket peta (seperti `flutter_map` dan `latlong2`) sudah terpasang di `pubspec.yaml`.
+   - Jika belum terpasang, laporkan dulu paket apa yang perlu ditambahkan beserta alasannya sebelum mengubah `pubspec.yaml` (atau langsung pasang jika memang sudah tercantum sebagai rencana di dokumen arsitektur proyek).
+2. Aktifkan peta dasar menggunakan OpenStreetMap tile (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`) sebagai provider tahap development:
+   - Sertakan `userAgentPackageName` yang sesuai dengan ID aplikasi dan tampilkan teks atribusi `© OpenStreetMap contributors` yang tidak menghalangi interaksi pin.
+   - Hapus/ganti tampilan grid placeholder dan teks "Peta dasar belum aktif...".
+   - Pertahankan struktur provider/konfigurasi URL tile yang rapi agar nanti mudah diganti ke provider produksi (MapTiler/Carto/dll.).
+3. Pastikan perilaku marker & kamera peta rapi:
+   - Pertahankan interaksi klik pin (biru/merah) dan kartu detail laporan di bagian bawah beserta tombol tutup (X) yang sudah ada.
+   - Arahkan kamera awal mencakup seluruh koordinat laporan yang tersedia dengan padding yang cukup (atau fokus ke koordinat laporan terbaru jika hanya ada satu titik) agar tidak ada pin yang terpotong di tepi bawah/samping.
+   - Pastikan mendukung pan & zoom serta tetap aman dijalankan di Flutter Web maupun Mobile.
+4. Jalankan `flutter analyze` setelah selesai dan pastikan tidak ada error baru.
+
+Batasan:
+- Jangan ubah query `report_map_repository.dart`, alur Supabase/RLS, warna tema utama, maupun layout kartu detail dan navigasi bawah yang sudah berjalan.
+- Jangan menaruh API key rahasia langsung di kode tanpa konfirmasi.
+
+Di akhir, rangkum file yang diubah, paket/provider yang dipakai, dan apakah ada pengaturan tambahan yang perlu dicek untuk Flutter Web/Android/iOS.
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Menambahkan `flutter_map` dan `latlong2` setelah memeriksa persetujuan arsitektur serta meminta persetujuan dependency pendamping.
+2. Mengaktifkan tile OSM development, atribusi non-interaktif, marker biru/merah, serta kamera awal fit bounds dengan padding; menambah izin internet Android.
+3. Menambahkan test widget untuk tile, atribusi, kartu detail, dan kamera; query Supabase dan navigasi tidak diubah.
+
+### File dibuat atau diubah
+
+- `pubspec.yaml`
+- `pubspec.lock`
+- `lib/features/map/config/map_tile_config.dart`
+- `lib/features/map/presentation/screens/report_map_screen.dart`
+- `test/features/map/report_map_screen_test.dart`
+- `android/app/src/main/AndroidManifest.xml`
+- `linux/flutter/generated_plugins.cmake`
+- `windows/flutter/generated_plugins.cmake`
+- `docs/ai-log/Wahyu.md`
+
+### Verifikasi teknis
+
+- `dart format` pada file Dart yang diubah: selesai.
+- `flutter test test/features/map`: 13 test lulus.
+- `flutter analyze`: tidak menemukan error/warning, tetapi berstatus gagal karena 39 info deprecation `package:flutter/material.dart` pada SDK saat ini.
+- `flutter analyze --no-fatal-infos`: selesai tanpa error/warning; 39 info deprecation tersebut tetap ada.
+- Belum dilakukan uji manual tile pada browser/perangkat; tile OSM publik hanya untuk tahap development dan harus mematuhi kebijakan penggunaan tile.
+
+### Verifikasi Mahasiswa
+
+
 ## Template Catatan Aktivitas
 
 ### Task: [ID Task]
