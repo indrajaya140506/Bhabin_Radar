@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/services/image_picker_service.dart';
@@ -85,7 +86,9 @@ GoRouter createAppRouter(
             path: AppRoutes.userReports,
             builder: (context, state) => ChangeNotifierProvider<ReportProvider>(
               create: (_) => ReportProvider(
-                repository: const BlockedReportSubmissionRepository(),
+                repository: SupabaseReportSubmissionRepository(
+                  Supabase.instance.client,
+                ),
                 imagePickerService: ImagePickerService(),
                 locationService: LocationService(),
               ),

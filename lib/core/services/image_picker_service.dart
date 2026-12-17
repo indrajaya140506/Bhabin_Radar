@@ -10,11 +10,13 @@ class PickedPhoto {
     required this.path,
     required this.sizeBytes,
     this.mimeType,
+    this.bytes,
   });
 
   final String path;
   final int sizeBytes;
   final String? mimeType;
+  final Uint8List? bytes;
 }
 
 class PhotoSelectionResult {
@@ -72,6 +74,7 @@ class PluginImagePickerGateway implements ImagePickerGateway {
         path: file.path,
         sizeBytes: await file.length(),
         mimeType: file.mimeType,
+        bytes: await file.readAsBytes(),
       );
     } on PlatformException catch (error) {
       throw ImagePickerServiceException(error.code);
@@ -134,11 +137,13 @@ class ImagePickerService {
     final supportedExtension =
         extension == '.jpg' || extension == '.jpeg' || extension == '.png';
     final supportedMime =
-        normalizedMime == null ||
-        normalizedMime == 'image/jpeg' ||
-        normalizedMime == 'image/png';
+        normalizedMime == 'image/jpeg' || normalizedMime == 'image/png';
 
-    if (!supportedExtension || !supportedMime) {
+    final hasExtension = extension.isNotEmpty;
+    final hasMimeType = normalizedMime != null && normalizedMime.isNotEmpty;
+    if ((hasExtension && !supportedExtension) ||
+        (hasMimeType && !supportedMime) ||
+        (!supportedExtension && !supportedMime)) {
       throw const PhotoValidationException(
         'Only JPG, JPEG, or PNG photos are accepted.',
       );

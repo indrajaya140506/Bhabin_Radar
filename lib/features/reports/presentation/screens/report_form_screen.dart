@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -219,6 +217,28 @@ class _PhotoSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    Widget photoPreview(PickedPhoto photo) {
+      final bytes = photo.bytes;
+      if (bytes == null || bytes.isEmpty) {
+        return const SizedBox(
+          width: 48,
+          height: 48,
+          child: Icon(Icons.image_outlined),
+        );
+      }
+      return Image.memory(
+        bytes,
+        width: 48,
+        height: 48,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => const SizedBox(
+          width: 48,
+          height: 48,
+          child: Icon(Icons.image_outlined),
+        ),
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -248,17 +268,7 @@ class _PhotoSection extends StatelessWidget {
             child: ListTile(
               leading: ClipRRect(
                 borderRadius: BorderRadius.circular(6),
-                child: Image.file(
-                  File(photo.path),
-                  width: 48,
-                  height: 48,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => const SizedBox(
-                    width: 48,
-                    height: 48,
-                    child: Icon(Icons.image_outlined),
-                  ),
-                ),
+                child: photoPreview(photo),
               ),
               title: Text(
                 photo.path.replaceAll('\\', '/').split('/').last,

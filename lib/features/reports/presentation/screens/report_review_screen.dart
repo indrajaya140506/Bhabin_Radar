@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -120,21 +118,28 @@ class _PhotoPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = photo.path.replaceAll('\\', '/').split('/').last;
+    final bytes = photo.bytes;
     return Card(
       child: ListTile(
         leading: ClipRRect(
           borderRadius: BorderRadius.circular(6),
-          child: Image.file(
-            File(photo.path),
-            width: 56,
-            height: 56,
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => const SizedBox(
-              width: 56,
-              height: 56,
-              child: Icon(Icons.image_outlined),
-            ),
-          ),
+          child: bytes == null || bytes.isEmpty
+              ? const SizedBox(
+                  width: 56,
+                  height: 56,
+                  child: Icon(Icons.image_outlined),
+                )
+              : Image.memory(
+                  bytes,
+                  width: 56,
+                  height: 56,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const SizedBox(
+                    width: 56,
+                    height: 56,
+                    child: Icon(Icons.image_outlined),
+                  ),
+                ),
         ),
         title: Text(name),
         subtitle: Text(

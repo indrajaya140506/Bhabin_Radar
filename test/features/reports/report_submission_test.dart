@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -281,6 +282,41 @@ void main() {
   });
 
   group('Report form and review screens', () {
+    testWidgets('renders selected photo previews from bytes', (tester) async {
+      final bytes = base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC',
+      );
+      final provider = _createProvider(
+        FakeReportSubmissionRepository(),
+        photo: PickedPhoto(
+          path: 'blob:https://localhost/test-photo',
+          sizeBytes: bytes.length,
+          mimeType: 'image/jpeg',
+          bytes: bytes,
+        ),
+      );
+      await _makeDraftValid(provider);
+
+      await tester.pumpWidget(_providerApp(provider, const ReportFormScreen()));
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is Image && widget.image is MemoryImage,
+        ),
+        findsOneWidget,
+      );
+
+      await tester.pumpWidget(
+        _providerApp(provider, const ReportReviewScreen()),
+      );
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is Image && widget.image is MemoryImage,
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('shows field-level validation on incomplete form', (
       tester,
     ) async {
@@ -416,16 +452,22 @@ void main() {
   });
 }
 
-ReportProvider _createProvider(ReportSubmissionRepository repository) {
-  const photo = PickedPhoto(
-    path: '/test/evidence.jpg',
-    sizeBytes: 2048,
-    mimeType: 'image/jpeg',
-  );
+ReportProvider _createProvider(
+  ReportSubmissionRepository repository, {
+  PickedPhoto? photo,
+}) {
   return ReportProvider(
     repository: repository,
     imagePickerService: ImagePickerService(
-      gateway: FakeImagePickerGateway(photo: photo),
+      gateway: FakeImagePickerGateway(
+        photo:
+            photo ??
+            const PickedPhoto(
+              path: '/test/evidence.jpg',
+              sizeBytes: 2048,
+              mimeType: 'image/jpeg',
+            ),
+      ),
     ),
     locationService: LocationService(
       gateway: FakeLocationGateway(),

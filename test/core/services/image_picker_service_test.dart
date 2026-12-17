@@ -41,6 +41,32 @@ void main() {
     );
   });
 
+  test('accepts browser blob photos when their MIME type is supported', () {
+    final service = ImagePickerService(gateway: FakeImagePickerGateway());
+
+    service.validatePhoto(
+      const PickedPhoto(
+        path: 'blob:https://localhost/9d807e2a',
+        sizeBytes: 1024,
+        mimeType: 'image/jpeg',
+      ),
+    );
+  });
+
+  test('rejects extensionless photos when MIME type is missing', () {
+    final service = ImagePickerService(gateway: FakeImagePickerGateway());
+
+    expect(
+      () => service.validatePhoto(
+        const PickedPhoto(
+          path: 'blob:https://localhost/9d807e2a',
+          sizeBytes: 1024,
+        ),
+      ),
+      throwsA(isA<PhotoValidationException>()),
+    );
+  });
+
   test('rejects unsupported format', () {
     final service = ImagePickerService(gateway: FakeImagePickerGateway());
 
