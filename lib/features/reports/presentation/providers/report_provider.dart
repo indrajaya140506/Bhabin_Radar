@@ -33,6 +33,7 @@ class ReportProvider extends ChangeNotifier {
   Map<String, String> _validationErrors = const {};
   String? _errorMessage;
   Report? _submittedReport;
+  int _draftRevision = 0;
 
   ReportProviderStatus get status => _status;
   String get title => _title;
@@ -43,7 +44,32 @@ class ReportProvider extends ChangeNotifier {
   Map<String, String> get validationErrors => _validationErrors;
   String? get errorMessage => _errorMessage;
   Report? get submittedReport => _submittedReport;
+  int get draftRevision => _draftRevision;
   bool get isLoading => _status == ReportProviderStatus.loading;
+
+  void resetDraft({bool clearSubmittedReport = false}) {
+    _title = '';
+    _category = null;
+    _description = '';
+    _photos.clear();
+    _coordinates = null;
+    _validationErrors = const {};
+    _errorMessage = null;
+    if (clearSubmittedReport) {
+      _submittedReport = null;
+      _status = ReportProviderStatus.initial;
+    }
+    _draftRevision++;
+    notifyListeners();
+  }
+
+  void clearSubmittedReport() {
+    if (_submittedReport != null || _status == ReportProviderStatus.success) {
+      _submittedReport = null;
+      _status = ReportProviderStatus.initial;
+      notifyListeners();
+    }
+  }
 
   void updateTitle(String value) {
     _title = value;

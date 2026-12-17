@@ -1,10 +1,12 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/services/image_picker_service.dart';
 import '../providers/report_provider.dart';
+import '../providers/user_report_provider.dart';
 
 class ReportReviewScreen extends StatelessWidget {
   const ReportReviewScreen({super.key});
@@ -74,7 +76,7 @@ class ReportReviewScreen extends StatelessWidget {
               key: const ValueKey('report-review-submit-button'),
               onPressed: provider.isLoading || report != null
                   ? null
-                  : provider.submit,
+                  : () => _handleSubmit(context, provider),
               child: provider.isLoading
                   ? const SizedBox(
                       width: 20,
@@ -87,6 +89,35 @@ class ReportReviewScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _handleSubmit(
+    BuildContext context,
+    ReportProvider provider,
+  ) async {
+    await provider.submit();
+    if (!context.mounted) {
+      return;
+    }
+    final submitted = provider.submittedReport;
+    if (provider.status == ReportProviderStatus.success && submitted != null) {
+      provider.resetDraft();
+      try {
+        await context.read<UserReportProvider>().loadHistory();
+      } catch (_) {
+        // UserReportProvider opsional saat screen diuji secara terisolasi.
+      }
+      if (!context.mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Laporan berhasil dikirim (${submitted.reportNumber}).',
+          ),
+        ),
+      );
+    }
   }
 }
 
@@ -124,23 +155,46 @@ class _PhotoPreview extends StatelessWidget {
       child: ListTile(
         leading: ClipRRect(
           borderRadius: BorderRadius.circular(6),
-          child: Image.file(
-            File(photo.path),
-            width: 56,
-            height: 56,
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => const SizedBox(
-              width: 56,
-              height: 56,
-              child: Icon(Icons.image_outlined),
-            ),
-          ),
+          child: _buildPreviewImage(),
         ),
         title: Text(name),
         subtitle: Text(
           '${(photo.sizeBytes / (1024 * 1024)).toStringAsFixed(2)} MB',
         ),
       ),
+    );
+  }
+
+  Widget _buildPreviewImage() {
+    Widget fallback(_, _, _) => const SizedBox(
+      width: 56,
+      height: 56,
+      child: Icon(Icons.image_outlined),
+    );
+    if (photo.bytes != null) {
+      return Image.memory(
+        photo.bytes!,
+        width: 56,
+        height: 56,
+        fit: BoxFit.cover,
+        errorBuilder: fallback,
+      );
+    }
+    if (kIsWeb) {
+      return Image.network(
+        photo.path,
+        width: 56,
+        height: 56,
+        fit: BoxFit.cover,
+        errorBuilder: fallback,
+      );
+    }
+    return Image.file(
+      File(photo.path),
+      width: 56,
+      height: 56,
+      fit: BoxFit.cover,
+      errorBuilder: fallback,
     );
   }
 }

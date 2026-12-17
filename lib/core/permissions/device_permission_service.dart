@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:geolocator/geolocator.dart';
 
 enum DevicePermissionStatus {
   granted,
@@ -79,9 +81,62 @@ class MethodChannelPermissionGateway implements PermissionGateway {
   }
 }
 
+class GeolocatorPermissionGateway implements PermissionGateway {
+  const GeolocatorPermissionGateway();
+
+  @override
+  Future<DevicePermissionStatus> checkPermission(
+    DevicePermissionType type,
+  ) async {
+    if (type == DevicePermissionType.camera) {
+      return DevicePermissionStatus.granted;
+    }
+    try {
+      final permission = await Geolocator.checkPermission();
+      return _mapGeolocatorPermission(permission);
+    } catch (error, stackTrace) {
+      debugPrint('Check location permission error: $error\n$stackTrace');
+      throw const PermissionServiceException(
+        'Permission could not be checked.',
+      );
+    }
+  }
+
+  @override
+  Future<DevicePermissionStatus> requestPermission(
+    DevicePermissionType type,
+  ) async {
+    if (type == DevicePermissionType.camera) {
+      return DevicePermissionStatus.granted;
+    }
+    try {
+      final permission = await Geolocator.requestPermission();
+      return _mapGeolocatorPermission(permission);
+    } catch (error, stackTrace) {
+      debugPrint('Request location permission error: $error\n$stackTrace');
+      throw const PermissionServiceException(
+        'Permission could not be requested.',
+      );
+    }
+  }
+
+  DevicePermissionStatus _mapGeolocatorPermission(
+    LocationPermission permission,
+  ) {
+    return switch (permission) {
+      LocationPermission.always ||
+      LocationPermission.whileInUse => DevicePermissionStatus.granted,
+      LocationPermission.denied => DevicePermissionStatus.denied,
+      LocationPermission.deniedForever =>
+        DevicePermissionStatus.permanentlyDenied,
+      LocationPermission.unableToDetermine => DevicePermissionStatus.unknown,
+    };
+  }
+}
+
 class DevicePermissionService {
   DevicePermissionService({PermissionGateway? gateway})
-    : gateway = gateway ?? MethodChannelPermissionGateway();
+    : gateway = gateway ?? const GeolocatorPermissionGateway();
 
   final PermissionGateway gateway;
 

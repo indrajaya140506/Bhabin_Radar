@@ -68,6 +68,28 @@ void main() {
     );
   });
 
+  test('accepts web blob path when filename or mimeType is JPG/PNG', () {
+    final service = ImagePickerService(gateway: FakeImagePickerGateway());
+
+    service.validatePhoto(
+      PickedPhoto(
+        path: 'blob:http://localhost:8080/1234-5678',
+        name: 'bukti.jpg',
+        sizeBytes: 1024,
+        mimeType: 'image/jpeg',
+        bytes: Uint8List(1024),
+      ),
+    );
+    service.validatePhoto(
+      PickedPhoto(
+        path: 'blob:http://localhost:8080/9999-0000',
+        sizeBytes: 1024,
+        mimeType: 'image/png',
+        bytes: Uint8List(1024),
+      ),
+    );
+  });
+
   test('rejects unsupported format', () {
     final service = ImagePickerService(gateway: FakeImagePickerGateway());
 

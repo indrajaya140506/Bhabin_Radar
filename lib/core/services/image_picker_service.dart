@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart' as image_picker;
 
@@ -10,11 +11,15 @@ class PickedPhoto {
     required this.path,
     required this.sizeBytes,
     this.mimeType,
+    this.bytes,
+    this.name,
   });
 
   final String path;
   final int sizeBytes;
   final String? mimeType;
+  final Uint8List? bytes;
+  final String? name;
 }
 
 class PhotoSelectionResult {
@@ -63,21 +68,32 @@ class PluginImagePickerGateway implements ImagePickerGateway {
         return null;
       }
 
+      final bytes = await result.readAsBytes();
+      final sizeBytes = bytes.isNotEmpty ? bytes.length : await result.length();
       return PickedPhoto(
         path: result.path,
-        sizeBytes: await result.length(),
+        sizeBytes: sizeBytes,
         mimeType: result.mimeType,
+        bytes: bytes,
+        name: result.name.isNotEmpty ? result.name : null,
       );
-    } on MissingPluginException {
+    } on MissingPluginException catch (error, stackTrace) {
+      debugPrint('Image picker MissingPluginException: $error\n$stackTrace');
       throw const ImagePickerServiceException(
         'Camera and gallery handler is not available on this device.',
       );
-    } on PlatformException catch (error) {
+    } on PlatformException catch (error, stackTrace) {
+      debugPrint('Image picker PlatformException: $error\n$stackTrace');
       final message = error.message?.trim();
       throw ImagePickerServiceException(
         message == null || message.isEmpty
             ? 'The photo could not be selected.'
             : message,
+      );
+    } catch (error, stackTrace) {
+      debugPrint('Image picker error: $error\n$stackTrace');
+      throw const ImagePickerServiceException(
+        'The photo could not be selected.',
       );
     }
   }
@@ -132,9 +148,19 @@ class ImagePickerService {
         .toLowerCase()
         .split(';')
         .first;
-    final extension = _extension(photo.path);
+    final extensionSource =
+        (photo.name != null && photo.name!.trim().isNotEmpty)
+        ? photo.name!
+        : photo.path;
+    final extension = _extension(extensionSource);
+    final isWebBlobWithoutExtension =
+        extension.isEmpty && (kIsWeb || photo.path.startsWith('blob:'));
     final supportedExtension =
-        extension == '.jpg' || extension == '.jpeg' || extension == '.png';
+        extension == '.jpg' ||
+        extension == '.jpeg' ||
+        extension == '.png' ||
+        (isWebBlobWithoutExtension &&
+            (normalizedMime == 'image/jpeg' || normalizedMime == 'image/png'));
     final supportedMime =
         normalizedMime == null ||
         normalizedMime == 'image/jpeg' ||

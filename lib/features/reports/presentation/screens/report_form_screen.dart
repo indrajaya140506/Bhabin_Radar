@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -19,11 +20,13 @@ class ReportFormScreen extends StatefulWidget {
 class _ReportFormScreenState extends State<ReportFormScreen> {
   late final TextEditingController _titleController;
   late final TextEditingController _descriptionController;
+  int _lastDraftRevision = 0;
 
   @override
   void initState() {
     super.initState();
     final provider = context.read<ReportProvider>();
+    _lastDraftRevision = provider.draftRevision;
     _titleController = TextEditingController(text: provider.title);
     _descriptionController = TextEditingController(text: provider.description);
   }
@@ -86,6 +89,7 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
 
   void _continueToReview() {
     final provider = context.read<ReportProvider>();
+    provider.clearSubmittedReport();
     if (provider.validateDraft().isNotEmpty) {
       return;
     }
@@ -102,6 +106,11 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<ReportProvider>();
+    if (_lastDraftRevision != provider.draftRevision) {
+      _lastDraftRevision = provider.draftRevision;
+      _titleController.text = provider.title;
+      _descriptionController.text = provider.description;
+    }
     final errors = provider.validationErrors;
     return Scaffold(
       key: const ValueKey('report-form-screen'),
@@ -248,17 +257,7 @@ class _PhotoSection extends StatelessWidget {
             child: ListTile(
               leading: ClipRRect(
                 borderRadius: BorderRadius.circular(6),
-                child: Image.file(
-                  File(photo.path),
-                  width: 48,
-                  height: 48,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => const SizedBox(
-                    width: 48,
-                    height: 48,
-                    child: Icon(Icons.image_outlined),
-                  ),
-                ),
+                child: _buildPhotoThumbnail(photo),
               ),
               title: Text(
                 photo.path.replaceAll('\\', '/').split('/').last,
@@ -283,6 +282,38 @@ class _PhotoSection extends StatelessWidget {
             style: TextStyle(color: colorScheme.error),
           ),
       ],
+    );
+  }
+  Widget _buildPhotoThumbnail(PickedPhoto photo) {
+    Widget fallback(_, _, _) => const SizedBox(
+      width: 48,
+      height: 48,
+      child: Icon(Icons.image_outlined),
+    );
+    if (photo.bytes != null) {
+      return Image.memory(
+        photo.bytes!,
+        width: 48,
+        height: 48,
+        fit: BoxFit.cover,
+        errorBuilder: fallback,
+      );
+    }
+    if (kIsWeb) {
+      return Image.network(
+        photo.path,
+        width: 48,
+        height: 48,
+        fit: BoxFit.cover,
+        errorBuilder: fallback,
+      );
+    }
+    return Image.file(
+      File(photo.path),
+      width: 48,
+      height: 48,
+      fit: BoxFit.cover,
+      errorBuilder: fallback,
     );
   }
 }

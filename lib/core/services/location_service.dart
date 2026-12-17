@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:bhabin_radar/core/permissions/device_permission_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:geolocator/geolocator.dart';
 
 class Coordinates {
   const Coordinates({required this.latitude, required this.longitude});
@@ -111,11 +115,67 @@ class MethodChannelLocationGateway implements LocationGateway {
   }
 }
 
+class GeolocatorLocationGateway implements LocationGateway {
+  const GeolocatorLocationGateway();
+
+  @override
+  Future<GpsAvailability> checkGpsAvailability() async {
+    if (kIsWeb) {
+      return GpsAvailability.available;
+    }
+    try {
+      final enabled = await Geolocator.isLocationServiceEnabled();
+      return enabled
+          ? GpsAvailability.available
+          : GpsAvailability.serviceDisabled;
+    } catch (error, stackTrace) {
+      debugPrint('Check GPS availability error: $error\n$stackTrace');
+      return GpsAvailability.error;
+    }
+  }
+
+  @override
+  Future<Coordinates?> getCurrentCoordinates() async {
+    try {
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 15),
+        ),
+      );
+      return Coordinates(
+        latitude: position.latitude,
+        longitude: position.longitude,
+      );
+    } on TimeoutException catch (error, stackTrace) {
+      debugPrint('Location timeout error: $error\n$stackTrace');
+      throw const LocationServiceException(
+        'Location request timed out. Please try again.',
+      );
+    } on LocationServiceDisabledException catch (error, stackTrace) {
+      debugPrint('Location service disabled: $error\n$stackTrace');
+      throw const LocationServiceException(
+        'Location services are disabled. Enable GPS to continue.',
+      );
+    } on PermissionDeniedException catch (error, stackTrace) {
+      debugPrint('Location permission denied: $error\n$stackTrace');
+      throw const LocationServiceException(
+        'Location permission is required to obtain GPS coordinates.',
+      );
+    } catch (error, stackTrace) {
+      debugPrint('Get current coordinates error: $error\n$stackTrace');
+      throw const LocationServiceException(
+        'The location could not be obtained.',
+      );
+    }
+  }
+}
+
 class LocationService {
   LocationService({
     LocationGateway? gateway,
     DevicePermissionService? permissionService,
-  }) : gateway = gateway ?? MethodChannelLocationGateway(),
+  }) : gateway = gateway ?? const GeolocatorLocationGateway(),
        permissionService = permissionService ?? DevicePermissionService();
 
   final LocationGateway gateway;
@@ -136,7 +196,8 @@ class LocationService {
           DevicePermissionType.location,
         );
       }
-    } on PermissionServiceException {
+    } on PermissionServiceException catch (error, stackTrace) {
+      debugPrint('Permission service failure: $error\n$stackTrace');
       return const LocationReadResult.failure(
         status: LocationReadStatus.deviceError,
         message: 'Location permission could not be checked.',

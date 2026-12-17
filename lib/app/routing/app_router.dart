@@ -53,6 +53,7 @@ GoRouter createAppRouter(
   ProfileRepository? profileRepository,
   AdminReportRepository? adminReportRepository,
   ReportMapRepository? reportMapRepository,
+  ReportSubmissionRepository? reportSubmissionRepository,
 }) {
   return GoRouter(
     initialLocation: initialLocation,
@@ -100,10 +101,21 @@ GoRouter createAppRouter(
         builder: (context, state) => const ChangePasswordScreen(),
       ),
       ShellRoute(
-        builder: (context, state, child) => RoleNavigationShell(
-          role: AppRole.user,
-          location: state.uri.path,
-          child: child,
+        builder: (context, state, child) => MultiProvider(
+          providers: [
+            ChangeNotifierProvider<UserReportProvider>(
+              create: (_) => UserReportProvider(
+                repository:
+                    userReportRepository ??
+                    SupabaseUserReportRepository(Supabase.instance.client),
+              ),
+            ),
+          ],
+          child: RoleNavigationShell(
+            role: AppRole.user,
+            location: state.uri.path,
+            child: child,
+          ),
         ),
         routes: [
           GoRoute(
@@ -129,7 +141,9 @@ GoRouter createAppRouter(
             path: AppRoutes.userReports,
             builder: (context, state) => ChangeNotifierProvider<ReportProvider>(
               create: (_) => ReportProvider(
-                repository: const BlockedReportSubmissionRepository(),
+                repository:
+                    reportSubmissionRepository ??
+                    SupabaseReportSubmissionRepository(),
                 imagePickerService: ImagePickerService(),
                 locationService: LocationService(),
               ),
@@ -138,15 +152,7 @@ GoRouter createAppRouter(
           ),
           GoRoute(
             path: AppRoutes.userHistory,
-            builder: (context, state) =>
-                ChangeNotifierProvider<UserReportProvider>(
-                  create: (_) => UserReportProvider(
-                    repository:
-                        userReportRepository ??
-                        SupabaseUserReportRepository(Supabase.instance.client),
-                  ),
-                  child: const ReportHistoryScreen(),
-                ),
+            builder: (context, state) => const ReportHistoryScreen(),
           ),
           GoRoute(
             path: AppRoutes.userNotifications,
