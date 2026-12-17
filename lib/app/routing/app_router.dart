@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/services/image_picker_service.dart';
 import '../../core/services/location_service.dart';
 import '../../features/reports/data/report_submission_repository.dart';
+import '../../features/reports/data/user_report_repository.dart';
 import '../../features/reports/presentation/providers/report_provider.dart';
+import '../../features/reports/presentation/providers/user_report_provider.dart';
 import '../../features/reports/presentation/screens/report_form_screen.dart';
+import '../../features/reports/presentation/screens/report_history_screen.dart';
 import '../navigation/role_navigation_shell.dart';
 import '../screens/change_email_screen.dart';
 import '../screens/change_password_screen.dart';
@@ -19,6 +23,7 @@ import 'session_provider.dart';
 GoRouter createAppRouter(
   SessionProvider sessionProvider, {
   String initialLocation = AppRoutes.login,
+  UserReportRepository? userReportRepository,
 }) {
   return GoRouter(
     initialLocation: initialLocation,
@@ -91,7 +96,14 @@ GoRouter createAppRouter(
           GoRoute(
             path: AppRoutes.userHistory,
             builder: (context, state) =>
-                const NavigationPlaceholderScreen(title: 'Riwayat'),
+                ChangeNotifierProvider<UserReportProvider>(
+                  create: (_) => UserReportProvider(
+                    repository:
+                        userReportRepository ??
+                        SupabaseUserReportRepository(Supabase.instance.client),
+                  ),
+                  child: const ReportHistoryScreen(),
+                ),
           ),
           GoRoute(
             path: AppRoutes.userNotifications,

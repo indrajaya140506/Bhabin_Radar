@@ -5,7 +5,31 @@ import 'package:provider/provider.dart';
 import 'package:bhabin_radar/app/app.dart';
 import 'package:bhabin_radar/app/routing/app_routes.dart';
 import 'package:bhabin_radar/app/routing/session_provider.dart';
+import 'package:bhabin_radar/features/reports/data/user_report_repository.dart';
 import '../../support/fake_auth_repository.dart';
+
+class _RouterUserReportRepository implements UserReportRepository {
+  @override
+  Future<List<UserReportSummary>> fetchUserReports() async => [
+    UserReportSummary(
+      id: 'report-1',
+      reportNumber: 'BR-20261217-0001',
+      reporterId: 'user-1',
+      title: 'Laporan uji riwayat',
+      category: 'Pencurian',
+      status: 'Menunggu Verifikasi',
+      createdAt: DateTime.utc(2026, 12, 17),
+    ),
+  ];
+
+  @override
+  Future<UserReportDetail> fetchUserReportDetail(String reportId) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<String?> createSignedMediaUrl(String storagePath) async => null;
+}
 
 void main() {
   group('App routing', () {
@@ -88,7 +112,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const ValueKey('page-title-Riwayat')), findsOneWidget);
+      expect(find.byKey(const ValueKey('report-history-list')), findsOneWidget);
+      expect(find.text('BR-20261217-0001'), findsOneWidget);
+      expect(find.text('Laporan uji riwayat'), findsOneWidget);
 
       await tester.tap(
         find.descendant(of: navigationBar, matching: find.text('Laporan')),
@@ -208,6 +234,7 @@ void main() {
               initialSession: AppSession(role: role),
               initialLocation: initialLocation,
               authRepository: FakeAuthRepository(),
+              userReportRepository: _RouterUserReportRepository(),
             ),
           );
           await tester.pumpAndSettle();
@@ -233,6 +260,7 @@ Future<void> _pumpApp(
       initialSession: initialSession,
       initialLocation: initialLocation,
       authRepository: FakeAuthRepository(),
+      userReportRepository: _RouterUserReportRepository(),
     ),
   );
   await tester.pumpAndSettle();

@@ -2,29 +2,31 @@
 
 **Anggota:** Sunia
 
-## Template Catatan Aktivitas
+## Catatan Aktivitas
 
-### Task: [ID Task]
+## Task: T08/T15 - Menghubungkan menu riwayat User
 
-- **Tanggal:** [YYYY-MM-DD]
-- **ID Task:** [ID Task]
+- **Tanggal:** 2026-12-17
+- **ID Task:** T08, T15 (integrasi route)
 
 ### Prompt asli
 
 ```text
-[Tempel prompt asli secara verbatim]
+selanjutnya bagaimana agar histroy terlihat di user
 ```
 
 ### Ringkasan tindakan (maksimal 4 baris)
 
-1. [Ringkasan tindakan]
-2. [Ringkasan tindakan]
-3. [Ringkasan tindakan]
-4. [Ringkasan tindakan]
+1. Memastikan screen riwayat, Provider, dan Repository T08 sudah tersedia tetapi route User masih memakai placeholder.
+2. Setelah persetujuan koordinasi routing, menghubungkan route Riwayat dengan screen dan repository Supabase.
+3. Menambahkan dependency injection repository untuk test dan menguji navigasi serta tampilan laporan.
 
 ### File dibuat atau diubah
 
-- [Daftar file]
+- `lib/app/app.dart`
+- `lib/app/routing/app_router.dart`
+- `test/app/routing/app_router_test.dart`
+- `docs/ai-log/Sunia.md`
 
 ### Verifikasi Mahasiswa
 
