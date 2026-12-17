@@ -4,6 +4,9 @@ import 'package:provider/provider.dart';
 
 import '../../core/services/image_picker_service.dart';
 import '../../core/services/location_service.dart';
+import '../../features/map/data/report_map_repository.dart';
+import '../../features/map/presentation/providers/report_map_provider.dart';
+import '../../features/map/presentation/screens/report_map_screen.dart';
 import '../../features/reports/data/report_submission_repository.dart';
 import '../../features/reports/presentation/providers/report_provider.dart';
 import '../../features/reports/presentation/screens/report_form_screen.dart';
@@ -126,8 +129,9 @@ GoRouter createAppRouter(
           ),
           GoRoute(
             path: AppRoutes.adminMap,
-            builder: (context, state) =>
-                const NavigationPlaceholderScreen(title: 'Peta Lokasi'),
+            builder: (context, state) => _ReportMapRoute(
+              adminRegionId: sessionProvider.session?.regionId ?? '',
+            ),
           ),
           GoRoute(
             path: AppRoutes.adminNotifications,
@@ -147,6 +151,28 @@ GoRouter createAppRouter(
     errorBuilder: (context, state) =>
         const Scaffold(body: Center(child: Text('Halaman tidak ditemukan'))),
   );
+}
+
+class _ReportMapRoute extends StatelessWidget {
+  const _ReportMapRoute({required this.adminRegionId});
+
+  final String adminRegionId;
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider<ReportMapProvider>(
+      create: (_) => ReportMapProvider(
+        repository: ReportMapRepositoryImpl(
+          dataSource: InMemoryReportMapDataSource(),
+        ),
+        adminRegionId: adminRegionId,
+      ),
+      child: Consumer<ReportMapProvider>(
+        builder: (context, provider, _) =>
+            ReportMapScreen(provider: provider, showAppBar: false),
+      ),
+    );
+  }
 }
 
 String _homeRouteForRole(AppRole role) {

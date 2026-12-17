@@ -4,9 +4,10 @@ enum AppRole { user, admin }
 
 @immutable
 class AppSession {
-  const AppSession({required this.role});
+  const AppSession({required this.role, this.regionId});
 
   final AppRole role;
+  final String? regionId;
 }
 
 /// Holds the server-resolved role used by routing; backend policies remain authoritative.

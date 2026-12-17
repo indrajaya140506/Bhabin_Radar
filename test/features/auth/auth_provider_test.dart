@@ -33,6 +33,7 @@ void main() {
       );
 
       expect(sessionProvider.session?.role, AppRole.admin);
+      expect(sessionProvider.session?.regionId, 'TEST_REGION');
       expect(authProvider.errorMessage, isNull);
       expect(authProvider.isLoading, isFalse);
     });

@@ -102,7 +102,10 @@ void main() {
     testWidgets('Admin sees only Admin destinations', (tester) async {
       await _pumpApp(
         tester,
-        initialSession: const AppSession(role: AppRole.admin),
+        initialSession: const AppSession(
+          role: AppRole.admin,
+          regionId: 'TEST_REGION',
+        ),
         initialLocation: AppRoutes.adminDashboard,
       );
 
@@ -132,10 +135,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(
-        find.byKey(const ValueKey('page-title-Peta Lokasi')),
-        findsOneWidget,
-      );
+      expect(find.byKey(const ValueKey('report-map-empty')), findsOneWidget);
+      expect(find.byType(AppBar), findsOneWidget);
     });
 
     testWidgets('session changes refresh the protected route', (tester) async {

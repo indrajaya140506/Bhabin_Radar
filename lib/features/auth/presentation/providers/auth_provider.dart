@@ -167,7 +167,10 @@ class AuthProvider extends ChangeNotifier {
   void _setSessionFromProfile(Profile? profile) {
     final session = switch (profile?.role) {
       ProfileRole.user => const AppSession(role: AppRole.user),
-      ProfileRole.admin => const AppSession(role: AppRole.admin),
+      ProfileRole.admin => AppSession(
+        role: AppRole.admin,
+        regionId: profile?.regionId,
+      ),
       null => null,
     };
     _sessionProvider.setSession(session);

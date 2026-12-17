@@ -32,6 +32,125 @@ Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau menc
 
 ---
 
+### Task: T11 - Integrasi Routing Peta
+
+- **Tanggal:** 2026-12-17
+- **ID Task:** T11
+
+### Prompt asli
+
+```text
+Baca AGENTS.md dan status terakhir di docs/ai-log/Nanda.md terlebih dahulu.
+Tab "Peta Lokasi" di RoleNavigationShell saat ini masih mengarah ke NavigationPlaceholderScreen, padahal fitur peta T11 sudah selesai di lib/features/map/ (ReportMapRepository, ReportMapProvider, dan ReportMapScreen).
+
+Tolong:
+1. Periksa lib/app/routing/app_router.dart dan lib/app/navigation/role_navigation_shell.dart.
+2. Sambungkan rute/tab "Peta Lokasi" tersebut ke ReportMapScreen lengkap dengan provider/repository yang dibutuhkan (ReportMapProvider & ReportMapRepository).
+3. Pastikan BlockedReportSubmissionRepository tetap tidak diubah.
+4. Perbarui/tambahkan widget test navigasi jika diperlukan, lalu jalankan flutter test dan flutter analyze --no-fatal-infos hingga lulus.
+5. Catat perubahan singkatnya di docs/ai-log/Nanda.md.
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Menyambungkan rute Admin `Peta Lokasi` ke `ReportMapScreen` melalui `ReportMapProvider` dan `ReportMapRepositoryImpl`.
+2. Meneruskan `region_id` profil Admin ke `AppSession` agar repository peta memakai wilayah tugas yang benar.
+3. Menambahkan opsi app bar screen untuk menghindari duplikasi dengan app bar `RoleNavigationShell`; memperbarui widget test navigasi.
+4. Menjalankan format, seluruh `flutter test` (116 test lulus), dan `flutter analyze --no-fatal-infos` tanpa error/warning.
+
+### File dibuat atau diubah
+
+- lib/app/routing/app_router.dart
+- lib/app/routing/session_provider.dart
+- lib/features/auth/presentation/providers/auth_provider.dart
+- lib/features/map/presentation/screens/report_map_screen.dart
+- test/app/routing/app_router_test.dart
+- test/features/auth/auth_provider_test.dart
+- docs/ai-log/Nanda.md
+
+### Verifikasi Mahasiswa
+
+Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
+
+---
+
+### Task: T07 - Tahap 2
+
+- **Tanggal:** 2026-12-17
+- **ID Task:** T07
+
+### Prompt asli
+
+```text
+Baca AGENTS.md dan status terakhir di docs/ai-log/Nanda.md terlebih dahulu.
+Saat aplikasi dijalankan di perangkat fisik Realme RMX3393 (Android 14) dan menekan tombol "Ambil foto" / "Pilih dari galeri" di layar Buat Laporan, muncul pesan:
+"Kamera atau galeri tidak tersedia di perangkat ini."
+
+Sekarang lanjutkan Tahap 2 (T07):
+1. Periksa implementasi saat ini di lib/core/permissions/, lib/core/services/, dan lib/features/reports/presentation/screens/report_form_screen.dart.
+2. Implementasikan layanan nyata menggunakan image_picker (kamera & galeri) dan geolocator (lokasi GPS saat ini) yang sudah ada di pubspec.yaml, beserta penanganan izin runtime dan pesan error yang ramah pengguna.
+3. Jangan ubah desain UI yang tidak perlu dan pastikan semua test di test/ tetap lulus.
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Mengganti gateway custom MethodChannel foto dengan `image_picker` untuk kamera/galeri, termasuk ukuran dan MIME file.
+2. Mengganti permission/GPS MethodChannel dengan `geolocator`, memakai izin lokasi runtime dan pembacaan lokasi sekali pakai.
+3. Mempertahankan interface gateway untuk fake/test serta memperjelas pesan kamera, galeri, izin, dan GPS.
+4. Menjalankan format, analisis, dan seluruh suite `test/`; 115 test lulus dengan hanya 35 info deprecation lama.
+
+### File dibuat atau diubah
+
+- lib/core/permissions/device_permission_service.dart
+- lib/core/services/image_picker_service.dart
+- lib/core/services/location_service.dart
+- lib/features/reports/presentation/providers/report_provider.dart
+- docs/ai-log/Nanda.md
+
+### Verifikasi Mahasiswa
+
+Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
+
+---
+
+### Task: T02
+
+- **Tanggal:** 2026-12-17
+- **ID Task:** T02
+
+### Prompt asli
+
+```text
+Baca AGENTS.md terlebih dahulu.
+Saat menjalankan flutter run ke perangkat Android dengan Flutter 3.50.3, muncul dua hal:
+1. Gradle wrapper saat ini 8.14 (minimum Flutter 9.3.1).
+2. Saat dicoba --android-skip-build-dependency-validation, gagal di android/build.gradle.kts baris 19 dengan error:
+   'com.android.build.api.dsl.ApplicationDefaultConfig com.android.build.api.dsl.ApplicationExtension.getDefaultConfig()'
+
+Periksa android/gradle/wrapper/gradle-wrapper.properties, android/settings.gradle.kts (AGP 8.11.1, Kotlin 2.2.20), android/build.gradle.kts, dan android/app/build.gradle.kts.
+Sesuaikan konfigurasi Gradle/AGP agar kompatibel dengan Flutter 3.50.3 dan bisa assembleDebug tanpa flag skip, tanpa mengubah file di lib/ atau test/.
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Memeriksa konfigurasi Android dan template Flutter 3.50.3; menentukan kombinasi Gradle 9.5.0, AGP 9.3.1, dan Kotlin 2.4.20.
+2. Memperbarui wrapper, plugin AGP/Kotlin, serta blok compilerOptions Kotlin JVM 17 pada app Gradle.
+3. Menjalankan `android/gradlew assembleDebug` tanpa flag skip; build selesai dengan `BUILD SUCCESSFUL`.
+4. Memastikan `android/build.gradle.kts`, file `lib/`, dan file `test/` tidak diubah.
+
+### File dibuat atau diubah
+
+- android/gradle/wrapper/gradle-wrapper.properties
+- android/settings.gradle.kts
+- android/app/build.gradle.kts
+- docs/ai-log/Nanda.md
+
+### Verifikasi Mahasiswa
+
+Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
+
+---
+
 ### Task: T07/T11
 
 - **Tanggal:** 2026-12-17
@@ -191,6 +310,42 @@ Setelah itu jalankan flutter test test/features/dashboards/dashboard_screens_tes
 
 - lib/features/dashboards/presentation/widgets/dashboard_shared_widgets.dart
 - test/features/dashboards/dashboard_screens_test.dart
+- docs/ai-log/Nanda.md
+
+### Verifikasi Mahasiswa
+
+Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
+
+---
+
+### Task: T11 - Tahap 3
+
+- **Tanggal:** 2026-12-17
+- **ID Task:** T11
+
+### Prompt asli
+
+```text
+Baca AGENTS.md dan status terakhir di docs/ai-log/Nanda.md terlebih dahulu.
+Biarkan BlockedReportSubmissionRepository tetap ada dulu sambil menunggu keputusan kontrak backend, dan lanjutkan Tahap 3 (T11):
+
+1. Periksa lib/features/map/presentation/screens/report_map_screen.dart, provider/repository/model terkait peta & laporan, serta test/features/map/report_map_screen_test.dart.
+2. Implementasikan peta interaktif menggunakan flutter_map dan latlong2 (yang sudah terpasang di pubspec.yaml) untuk menampilkan marker laporan berdasarkan latitude/longitude, memilih laporan untuk melihat ringkasan/detailnya, serta menangani kondisi tanpa data/koordinat atau kegagalan tile secara aman.
+3. Jaga agar perubahan tetap terfokus pada T11 tanpa merusak alur yang sudah berjalan.
+4. Perbarui/tambahkan unit & widget test yang relevan, jalankan flutter test dan flutter analyze --no-fatal-infos hingga lulus, lalu catat ringkasan perubahan di docs/ai-log/Nanda.md.
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Mengganti grid peta custom dengan `FlutterMap`, tile standar OpenStreetMap, marker berbasis `LatLng`, dan atribusi OSM.
+2. Menambahkan pemilihan marker, ringkasan laporan, fit kamera ke koordinat, serta banner error/retry untuk kegagalan tile.
+3. Menambahkan widget test kegagalan tile dengan fake provider dan mempertahankan test loading, empty, error, serta pemilihan marker.
+4. Menjalankan format, `flutter analyze --no-fatal-infos`, dan seluruh `flutter test`; 116 test lulus, analisis tidak memiliki error/warning.
+
+### File dibuat atau diubah
+
+- lib/features/map/presentation/screens/report_map_screen.dart
+- test/features/map/report_map_screen_test.dart
 - docs/ai-log/Nanda.md
 
 ### Verifikasi Mahasiswa

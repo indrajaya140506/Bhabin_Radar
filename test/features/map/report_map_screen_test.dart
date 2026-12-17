@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bhabin_radar/features/map/data/report_map_repository.dart';
@@ -27,7 +28,12 @@ void main() {
     addTearDown(provider.dispose);
 
     await tester.pumpWidget(
-      MaterialApp(home: ReportMapScreen(provider: provider)),
+      MaterialApp(
+        home: ReportMapScreen(
+          provider: provider,
+          tileProvider: _FailingTileProvider(),
+        ),
+      ),
     );
     await tester.pump();
 
@@ -44,7 +50,12 @@ void main() {
     addTearDown(provider.dispose);
 
     await tester.pumpWidget(
-      MaterialApp(home: ReportMapScreen(provider: provider)),
+      MaterialApp(
+        home: ReportMapScreen(
+          provider: provider,
+          tileProvider: _FailingTileProvider(),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -66,7 +77,12 @@ void main() {
     addTearDown(provider.dispose);
 
     await tester.pumpWidget(
-      MaterialApp(home: ReportMapScreen(provider: provider)),
+      MaterialApp(
+        home: ReportMapScreen(
+          provider: provider,
+          tileProvider: _FailingTileProvider(),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -85,7 +101,12 @@ void main() {
     addTearDown(provider.dispose);
 
     await tester.pumpWidget(
-      MaterialApp(home: ReportMapScreen(provider: provider)),
+      MaterialApp(
+        home: ReportMapScreen(
+          provider: provider,
+          tileProvider: _FailingTileProvider(),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -104,6 +125,33 @@ void main() {
     );
     expect(find.text('BR-20261217-0001 - Lampu jalan mati'), findsOneWidget);
   });
+
+  testWidgets('shows tile failure banner and retry action', (tester) async {
+    final provider = ReportMapProvider(
+      repository: ReportMapRepositoryImpl(
+        dataSource: InMemoryReportMapDataSource(points: const [validPoint]),
+      ),
+      adminRegionId: 'ADMIN_BALI_1',
+    );
+    addTearDown(provider.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ReportMapScreen(
+          provider: provider,
+          tileProvider: _FailingTileProvider(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('report-map-tile-error')), findsOneWidget);
+    expect(
+      find.text('Tile peta gagal dimuat. Periksa koneksi lalu coba lagi.'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('report-map-tile-retry')), findsOneWidget);
+  });
 }
 
 class _PendingRepository implements ReportMapRepository {
@@ -113,4 +161,24 @@ class _PendingRepository implements ReportMapRepository {
   @override
   Future<List<MapReportPoint>> fetchForAdminRegion(String adminRegionId) =>
       _completer.future;
+}
+
+class _FailingTileProvider extends TileProvider {
+  @override
+  ImageProvider getImage(TileCoordinates coordinates, TileLayer options) =>
+      _FailingImageProvider();
+}
+
+class _FailingImageProvider extends ImageProvider<_FailingImageProvider> {
+  @override
+  Future<_FailingImageProvider> obtainKey(ImageConfiguration configuration) =>
+      Future<_FailingImageProvider>.value(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    _FailingImageProvider key,
+    ImageDecoderCallback decode,
+  ) => OneFrameImageStreamCompleter(
+    Future<ImageInfo>.error(Exception('Tile failed')),
+  );
 }
