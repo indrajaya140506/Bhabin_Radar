@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/services/image_picker_service.dart';
 import '../../core/services/location_service.dart';
 import '../../features/map/data/report_map_repository.dart';
+import '../../features/map/models/map_report_point.dart';
 import '../../features/map/presentation/providers/report_map_provider.dart';
 import '../../features/map/presentation/screens/report_map_screen.dart';
 import '../../features/reports/data/report_submission_repository.dart';
@@ -163,7 +164,9 @@ class _ReportMapRoute extends StatelessWidget {
     return ChangeNotifierProvider<ReportMapProvider>(
       create: (_) => ReportMapProvider(
         repository: ReportMapRepositoryImpl(
-          dataSource: InMemoryReportMapDataSource(),
+          dataSource: InMemoryReportMapDataSource(
+            points: _dummyMapPoints(adminRegionId),
+          ),
         ),
         adminRegionId: adminRegionId,
       ),
@@ -173,6 +176,38 @@ class _ReportMapRoute extends StatelessWidget {
       ),
     );
   }
+}
+
+List<MapReportPoint> _dummyMapPoints(String adminRegionId) {
+  return [
+    MapReportPoint(
+      reportNumber: 'BR-DUMMY-0001',
+      title: 'Lampu jalan mati',
+      category: 'Gangguan ketertiban',
+      status: 'Menunggu Verifikasi',
+      regionId: adminRegionId,
+      latitude: -8.112,
+      longitude: 115.0882,
+    ),
+    MapReportPoint(
+      reportNumber: 'BR-DUMMY-0002',
+      title: 'Pohon tumbang',
+      category: 'Bencana',
+      status: 'Diverifikasi',
+      regionId: adminRegionId,
+      latitude: -8.1185,
+      longitude: 115.0925,
+    ),
+    MapReportPoint(
+      reportNumber: 'BR-DUMMY-0003',
+      title: 'Kecelakaan jalan',
+      category: 'Kecelakaan',
+      status: 'Diproses',
+      regionId: adminRegionId,
+      latitude: -8.1055,
+      longitude: 115.099,
+    ),
+  ];
 }
 
 String _homeRouteForRole(AppRole role) {

@@ -74,6 +74,42 @@ Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau menc
 
 ---
 
+### Task: T11 - Titik Dummy Peta
+
+- **Tanggal:** 2026-12-17
+- **ID Task:** T11
+
+### Prompt asli
+
+```text
+Tolong tambahkan 2-3 contoh titik laporan dummy sementara pada InMemoryReportMapDataSource yang dipakai di app_router.dart agar saya bisa menguji tampilan marker, fit kamera, dan pemilihan ringkasan di ReportMapScreen pada perangkat fisik.
+
+Ketentuan:
+1. Gunakan koordinat nyata di wilayah Singaraja/Buleleng, Bali (misalnya sekitar -8.1120, 115.0882).
+2. Pastikan regionId titik dummy cocok dengan adminRegionId akun admin yang sedang login (atau sesuaikan supaya tampil di layar peta tanpa mengubah kontrak backend).
+3. Jangan mengubah BlockedReportSubmissionRepository.
+4. Setelah selesai, jalankan flutter test dan flutter analyze --no-fatal-infos untuk memastikan tidak ada test yang rusak.
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Menambahkan tiga titik laporan dummy di sekitar Singaraja/Buleleng dengan koordinat valid.
+2. Menetapkan `regionId` tiap titik dari `adminRegionId` sesi aktif agar selalu sesuai wilayah Admin.
+3. Memperbarui widget test routing untuk memastikan tiga marker tampil dan ringkasan dapat dipilih.
+4. Menjalankan seluruh `flutter test` (116 test lulus) dan `flutter analyze --no-fatal-infos` tanpa error/warning.
+
+### File dibuat atau diubah
+
+- lib/app/routing/app_router.dart
+- test/app/routing/app_router_test.dart
+- docs/ai-log/Nanda.md
+
+### Verifikasi Mahasiswa
+
+Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
+
+---
+
 ### Task: T07 - Tahap 2
 
 - **Tanggal:** 2026-12-17

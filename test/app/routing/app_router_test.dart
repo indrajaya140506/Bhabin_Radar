@@ -135,8 +135,25 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const ValueKey('report-map-empty')), findsOneWidget);
+      expect(find.byKey(const ValueKey('report-map-loaded')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('map-marker-BR-DUMMY-0001')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('map-marker-BR-DUMMY-0002')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('map-marker-BR-DUMMY-0003')),
+        findsOneWidget,
+      );
       expect(find.byType(AppBar), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('map-marker-BR-DUMMY-0001')));
+      await tester.pump();
+
+      expect(find.text('BR-DUMMY-0001 - Lampu jalan mati'), findsOneWidget);
     });
 
     testWidgets('session changes refresh the protected route', (tester) async {
