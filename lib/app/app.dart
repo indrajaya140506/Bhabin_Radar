@@ -9,6 +9,7 @@ import '../features/auth/presentation/providers/auth_provider.dart';
 import '../features/dashboards/data/dashboard_repository.dart';
 import '../features/notifications/data/notification_repository.dart';
 import '../features/profile/data/profile_repository.dart';
+import '../features/reports/data/admin_report_repository.dart';
 import '../features/reports/data/user_report_repository.dart';
 import 'routing/app_router.dart';
 import 'routing/app_routes.dart';
@@ -24,6 +25,7 @@ class BhabinRadarApp extends StatefulWidget {
       userReportRepository = null,
       notificationRepository = null,
       profileRepository = null,
+      adminReportRepository = null,
       _isTesting = false;
 
   @visibleForTesting
@@ -36,6 +38,7 @@ class BhabinRadarApp extends StatefulWidget {
     this.userReportRepository,
     this.notificationRepository,
     this.profileRepository,
+    this.adminReportRepository,
   }) : _isTesting = true;
 
   final AppSession? initialSession;
@@ -45,6 +48,7 @@ class BhabinRadarApp extends StatefulWidget {
   final UserReportRepository? userReportRepository;
   final NotificationRepository? notificationRepository;
   final ProfileRepository? profileRepository;
+  final AdminReportRepository? adminReportRepository;
   final bool _isTesting;
 
   @override
@@ -69,6 +73,7 @@ class _BhabinRadarAppState extends State<BhabinRadarApp> {
     userReportRepository: widget.userReportRepository,
     notificationRepository: widget.notificationRepository,
     profileRepository: widget.profileRepository,
+    adminReportRepository: widget.adminReportRepository,
   );
 
   @override

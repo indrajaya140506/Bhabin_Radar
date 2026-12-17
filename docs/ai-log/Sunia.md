@@ -4,6 +4,34 @@
 
 ## Catatan Aktivitas
 
+## Task: T09 - Menghubungkan Detail Laporan Admin
+
+- **Tanggal:** 2026-12-17
+- **ID Task:** T09 (integrasi route daftar dan detail laporan Admin)
+
+### Prompt asli
+
+```text
+sekarang detail laporannya agar berfungsi
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Menghubungkan menu Data Laporan ke screen daftar Admin melalui Provider dan Repository.
+2. Mengaktifkan navigasi dari laporan terpilih ke detail dengan Provider yang sama.
+3. Mempertahankan foto privat dan tindak lanjut sebagai batas integrasi T03/T10.
+
+### File dibuat atau diubah
+
+- `lib/app/app.dart`
+- `lib/app/routing/app_router.dart`
+- `test/app/routing/app_router_test.dart`
+- `docs/ai-log/Sunia.md`
+
+### Verifikasi Mahasiswa
+
+Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
+
 ## Task: T05 - Menghubungkan Dashboard Admin
 
 - **Tanggal:** 2026-12-17

@@ -15,9 +15,11 @@ import 'package:bhabin_radar/features/dashboards/models/dashboard_summary.dart';
 import 'package:bhabin_radar/features/notifications/data/notification_repository.dart';
 import 'package:bhabin_radar/features/notifications/models/app_notification.dart';
 import 'package:bhabin_radar/features/profile/data/profile_repository.dart';
+import 'package:bhabin_radar/features/reports/data/admin_report_repository.dart';
 import 'package:bhabin_radar/features/reports/data/user_report_repository.dart';
 import '../../features/dashboards/fake_dashboard_repository.dart';
 import '../../support/fake_auth_repository.dart';
+import '../../support/fake_admin_report_repository.dart';
 
 class _RouterNotificationRepository implements NotificationRepository {
   @override
@@ -430,6 +432,51 @@ void main() {
       expect(dashboardRepository.adminCalls, 1);
     });
 
+    testWidgets('Admin report list opens report detail', (tester) async {
+      final reportRepository = FakeAdminReportRepository(
+        reports: [
+          AdminReportView(
+            id: 'admin-report-1',
+            reportNumber: 'BR-20261217-0001',
+            reporterName: 'Pelapor Contoh',
+            title: 'Gangguan di Buleleng',
+            category: 'Keributan',
+            description: 'Kronologi laporan yang perlu ditindaklanjuti.',
+            status: 'Menunggu Verifikasi',
+            createdAt: DateTime.utc(2026, 12, 17, 7),
+            latitude: -8.112,
+            longitude: 115.089,
+            locationName: 'Buleleng',
+            regionId: '510806',
+          ),
+        ],
+      );
+
+      await _pumpApp(
+        tester,
+        initialSession: const AppSession(role: AppRole.admin),
+        initialLocation: AppRoutes.adminReports,
+        adminReportRepository: reportRepository,
+      );
+
+      expect(find.byKey(const ValueKey('admin-reports-list')), findsOneWidget);
+      expect(find.text('Gangguan di Buleleng'), findsOneWidget);
+      expect(find.text('Pelapor: Pelapor Contoh'), findsOneWidget);
+
+      await tester.tap(
+        find.byKey(const ValueKey('admin-report-admin-report-1')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('admin-report-detail')), findsOneWidget);
+      expect(
+        find.text('Kronologi laporan yang perlu ditindaklanjuti.'),
+        findsOneWidget,
+      );
+      expect(find.text('Pelapor Contoh'), findsOneWidget);
+      expect(find.text('Buleleng'), findsOneWidget);
+    });
+
     testWidgets('session changes refresh the protected route', (tester) async {
       await _pumpApp(tester);
       final sessionProvider = _sessionProvider(tester);
@@ -528,6 +575,7 @@ Future<void> _pumpApp(
   DashboardRepository? dashboardRepository,
   ProfileRepository? profileRepository,
   AuthRepository? authRepository,
+  AdminReportRepository? adminReportRepository,
 }) async {
   await tester.pumpWidget(
     BhabinRadarApp.forTesting(
@@ -538,6 +586,7 @@ Future<void> _pumpApp(
       userReportRepository: _RouterUserReportRepository(),
       notificationRepository: _RouterNotificationRepository(),
       profileRepository: profileRepository ?? _RouterProfileRepository(),
+      adminReportRepository: adminReportRepository,
     ),
   );
   await tester.pumpAndSettle();

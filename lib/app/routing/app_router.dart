@@ -17,10 +17,14 @@ import '../../features/notifications/presentation/screens/user_notifications_scr
 import '../../features/profile/data/profile_repository.dart';
 import '../../features/profile/presentation/providers/user_profile_provider.dart';
 import '../../features/profile/presentation/screens/user_profile_screen.dart';
+import '../../features/reports/data/admin_report_repository.dart';
 import '../../features/reports/data/report_submission_repository.dart';
 import '../../features/reports/data/user_report_repository.dart';
+import '../../features/reports/presentation/providers/admin_report_provider.dart';
 import '../../features/reports/presentation/providers/report_provider.dart';
 import '../../features/reports/presentation/providers/user_report_provider.dart';
+import '../../features/reports/presentation/screens/admin_report_detail_screen.dart';
+import '../../features/reports/presentation/screens/admin_report_list_screen.dart';
 import '../../features/reports/presentation/screens/report_form_screen.dart';
 import '../../features/reports/presentation/screens/report_history_screen.dart';
 import '../navigation/role_navigation_shell.dart';
@@ -39,6 +43,7 @@ GoRouter createAppRouter(
   UserReportRepository? userReportRepository,
   NotificationRepository? notificationRepository,
   ProfileRepository? profileRepository,
+  AdminReportRepository? adminReportRepository,
 }) {
   return GoRouter(
     initialLocation: initialLocation,
@@ -202,7 +207,34 @@ GoRouter createAppRouter(
           GoRoute(
             path: AppRoutes.adminReports,
             builder: (context, state) =>
-                const NavigationPlaceholderScreen(title: 'Data Laporan'),
+                ChangeNotifierProvider<AdminReportProvider>(
+                  create: (_) => AdminReportProvider(
+                    repository:
+                        adminReportRepository ??
+                        SupabaseAdminReportRepository(Supabase.instance.client),
+                  ),
+                  child: Builder(
+                    builder: (reportContext) => AdminReportListScreen(
+                      onOpenDetail: (reportId) {
+                        final provider = reportContext
+                            .read<AdminReportProvider>();
+                        Navigator.of(reportContext).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                ChangeNotifierProvider<
+                                  AdminReportProvider
+                                >.value(
+                                  value: provider,
+                                  child: AdminReportDetailScreen(
+                                    reportId: reportId,
+                                  ),
+                                ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
           ),
           GoRoute(
             path: AppRoutes.adminMap,
