@@ -178,22 +178,51 @@ class DashboardReportTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
-      child: ListTile(
+      child: InkWell(
         onTap: onTap,
-        title: Text(report.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text(
-          '${report.reportNumber} • ${report.category} • ${formatDashboardDate(report.createdAt)}',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        trailing: Chip(
-          label: Text(report.status.label, style: theme.textTheme.labelSmall),
-          backgroundColor: _statusContainerColor(
-            theme.colorScheme,
-            report.status,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      report.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${report.reportNumber} • ${report.category} • ${formatDashboardDate(report.createdAt)}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 128),
+                child: Chip(
+                  label: Text(
+                    report.status.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall,
+                  ),
+                  backgroundColor: _statusContainerColor(
+                    theme.colorScheme,
+                    report.status,
+                  ),
+                  side: BorderSide.none,
+                  visualDensity: VisualDensity.compact,
+                ),
+              ),
+            ],
           ),
-          side: BorderSide.none,
-          visualDensity: VisualDensity.compact,
         ),
       ),
     );

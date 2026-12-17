@@ -199,9 +199,8 @@ void main() {
       for (final size in [const Size(320, 720), const Size(360, 800)]) {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
-        final provider = UserDashboardProvider(
-          repository: FakeDashboardRepository(reports: sampleReports),
-        );
+        final repository = FakeDashboardRepository(reports: sampleReports);
+        final provider = UserDashboardProvider(repository: repository);
 
         await tester.pumpWidget(
           MaterialApp(
@@ -214,8 +213,13 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
 
+        expect(provider.isLoading, isFalse);
+        expect(repository.userCalls, 1);
+        expect(provider.errorMessage, isNull);
+        expect(provider.summary?.totalReports, 1);
         expect(tester.takeException(), isNull, reason: 'Viewport $size');
       }
     });

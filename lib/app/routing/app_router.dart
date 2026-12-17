@@ -5,6 +5,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/services/image_picker_service.dart';
 import '../../core/services/location_service.dart';
+import '../../features/dashboards/data/dashboard_repository.dart';
+import '../../features/dashboards/presentation/providers/user_dashboard_provider.dart';
+import '../../features/dashboards/presentation/screens/user_dashboard_screen.dart';
 import '../../features/notifications/data/notification_repository.dart';
 import '../../features/notifications/presentation/providers/notification_provider.dart';
 import '../../features/notifications/presentation/screens/user_notifications_screen.dart';
@@ -26,6 +29,7 @@ import 'session_provider.dart';
 GoRouter createAppRouter(
   SessionProvider sessionProvider, {
   String initialLocation = AppRoutes.login,
+  DashboardRepository? dashboardRepository,
   UserReportRepository? userReportRepository,
   NotificationRepository? notificationRepository,
 }) {
@@ -84,7 +88,21 @@ GoRouter createAppRouter(
           GoRoute(
             path: AppRoutes.userHome,
             builder: (context, state) =>
-                const NavigationPlaceholderScreen(title: 'Home'),
+                ChangeNotifierProvider<UserDashboardProvider>(
+                  create: (_) => UserDashboardProvider(
+                    repository:
+                        dashboardRepository ??
+                        SupabaseDashboardRepository(Supabase.instance.client),
+                  ),
+                  child: UserDashboardScreen(
+                    onCreateReportPressed: () =>
+                        context.go(AppRoutes.userReports),
+                    onViewHistoryPressed: () =>
+                        context.go(AppRoutes.userHistory),
+                    onOpenReportPressed: (_) =>
+                        context.go(AppRoutes.userHistory),
+                  ),
+                ),
           ),
           GoRoute(
             path: AppRoutes.userReports,

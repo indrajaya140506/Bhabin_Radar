@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../features/auth/data/auth_repository.dart';
 import '../features/auth/presentation/providers/auth_provider.dart';
+import '../features/dashboards/data/dashboard_repository.dart';
 import '../features/notifications/data/notification_repository.dart';
 import '../features/reports/data/user_report_repository.dart';
 import 'routing/app_router.dart';
@@ -18,6 +19,7 @@ class BhabinRadarApp extends StatefulWidget {
     : initialSession = null,
       initialLocation = AppRoutes.login,
       authRepository = null,
+      dashboardRepository = null,
       userReportRepository = null,
       notificationRepository = null,
       _isTesting = false;
@@ -28,6 +30,7 @@ class BhabinRadarApp extends StatefulWidget {
     this.initialSession,
     this.initialLocation = AppRoutes.login,
     required this.authRepository,
+    this.dashboardRepository,
     this.userReportRepository,
     this.notificationRepository,
   }) : _isTesting = true;
@@ -35,6 +38,7 @@ class BhabinRadarApp extends StatefulWidget {
   final AppSession? initialSession;
   final String initialLocation;
   final AuthRepository? authRepository;
+  final DashboardRepository? dashboardRepository;
   final UserReportRepository? userReportRepository;
   final NotificationRepository? notificationRepository;
   final bool _isTesting;
@@ -57,6 +61,7 @@ class _BhabinRadarAppState extends State<BhabinRadarApp> {
   late final _router = createAppRouter(
     _sessionProvider,
     initialLocation: widget.initialLocation,
+    dashboardRepository: widget.dashboardRepository,
     userReportRepository: widget.userReportRepository,
     notificationRepository: widget.notificationRepository,
   );

@@ -4,6 +4,40 @@
 
 ## Catatan Aktivitas
 
+## Task: T05 - Menghubungkan Home User ke dashboard
+
+- **Tanggal:** 2026-12-17
+- **ID Task:** T05 (integrasi tampilan Home User)
+
+### Prompt asli
+
+```text
+sekarang tampilan home user agar berfungsi buatkan tampilannya
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Menghubungkan route Home User ke dashboard, Provider, dan Repository Supabase yang sudah tersedia; memuat ulang saat profil/provider berubah.
+2. Mengaktifkan navigasi Buat Laporan, Lihat Semua, dan laporan terbaru menuju alur terkait.
+3. Memperbaiki kartu laporan agar tetap muat di layar Android sempit dan menambah test routing/layout.
+4. Menambahkan grant `SELECT` untuk role authenticated yang tetap dibatasi policy RLS.
+
+### File dibuat atau diubah
+
+- `lib/app/app.dart`
+- `lib/app/routing/app_router.dart`
+- `lib/features/dashboards/presentation/screens/user_dashboard_screen.dart`
+- `lib/features/dashboards/presentation/widgets/dashboard_shared_widgets.dart`
+- `supabase/migrations/20261217224700_t05_user_dashboard_read_access.sql`
+- `supabase/tests/20261217224700_t05_user_dashboard_read_access.sql`
+- `test/app/routing/app_router_test.dart`
+- `test/features/dashboards/dashboard_screens_test.dart`
+- `docs/ai-log/Sunia.md`
+
+### Verifikasi Mahasiswa
+
+Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
+
 ## Task: T12 - Mengaktifkan notifikasi dalam aplikasi User
 
 - **Tanggal:** 2026-12-17

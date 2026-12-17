@@ -5,9 +5,13 @@ import 'package:provider/provider.dart';
 import 'package:bhabin_radar/app/app.dart';
 import 'package:bhabin_radar/app/routing/app_routes.dart';
 import 'package:bhabin_radar/app/routing/session_provider.dart';
+import 'package:bhabin_radar/features/auth/presentation/providers/auth_provider.dart';
+import 'package:bhabin_radar/features/dashboards/data/dashboard_repository.dart';
+import 'package:bhabin_radar/features/dashboards/models/dashboard_summary.dart';
 import 'package:bhabin_radar/features/notifications/data/notification_repository.dart';
 import 'package:bhabin_radar/features/notifications/models/app_notification.dart';
 import 'package:bhabin_radar/features/reports/data/user_report_repository.dart';
+import '../../features/dashboards/fake_dashboard_repository.dart';
 import '../../support/fake_auth_repository.dart';
 
 class _RouterNotificationRepository implements NotificationRepository {
@@ -53,6 +57,59 @@ class _RouterUserReportRepository implements UserReportRepository {
 
 void main() {
   group('App routing', () {
+    testWidgets('User Home loads dashboard data and opens report flows', (
+      tester,
+    ) async {
+      await _pumpApp(
+        tester,
+        dashboardRepository: FakeDashboardRepository(
+          reports: [
+            DashboardReportItem(
+              id: 'report-home-1',
+              reportNumber: 'BR-20261217-0001',
+              title: 'Lampu Jalan Padam',
+              category: 'Gangguan ketertiban',
+              status: DashboardReportStatus.menungguVerifikasi,
+              createdAt: DateTime.utc(2026, 12, 17),
+              reporterId: 'test-user',
+            ),
+          ],
+        ),
+      );
+
+      final authContext = tester.element(find.byType(MaterialApp));
+      final authProvider = Provider.of<AuthProvider>(
+        authContext,
+        listen: false,
+      );
+      await authProvider.initialize();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Halo, Test User'), findsOneWidget);
+
+      await tester.tap(
+        find.byKey(const ValueKey('user-dashboard-create-report')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('report-form-screen')), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Home'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView), const Offset(0, -600));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lampu Jalan Padam'), findsOneWidget);
+      expect(find.text('Lihat Semua'), findsOneWidget);
+      await tester.tap(find.text('Lampu Jalan Padam'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('report-history-list')), findsOneWidget);
+    });
+
     testWidgets(
       'unauthenticated access to a protected route redirects to login',
       (tester) async {
@@ -221,7 +278,10 @@ void main() {
         initialLocation: AppRoutes.adminReports,
       );
 
-      expect(find.byKey(const ValueKey('page-title-Home')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('user-dashboard-uninitialized')),
+        findsOneWidget,
+      );
       expect(
         find.byKey(const ValueKey('page-title-Data Laporan')),
         findsNothing,
@@ -266,6 +326,7 @@ void main() {
               initialSession: AppSession(role: role),
               initialLocation: initialLocation,
               authRepository: FakeAuthRepository(),
+              dashboardRepository: FakeDashboardRepository(),
               userReportRepository: _RouterUserReportRepository(),
               notificationRepository: _RouterNotificationRepository(),
             ),
@@ -287,12 +348,14 @@ Future<void> _pumpApp(
   WidgetTester tester, {
   AppSession? initialSession,
   String initialLocation = AppRoutes.login,
+  DashboardRepository? dashboardRepository,
 }) async {
   await tester.pumpWidget(
     BhabinRadarApp.forTesting(
       initialSession: initialSession,
       initialLocation: initialLocation,
       authRepository: FakeAuthRepository(),
+      dashboardRepository: dashboardRepository ?? FakeDashboardRepository(),
       userReportRepository: _RouterUserReportRepository(),
       notificationRepository: _RouterNotificationRepository(),
     ),

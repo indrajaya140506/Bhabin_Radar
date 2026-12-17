@@ -28,23 +28,45 @@ class UserDashboardScreen extends StatefulWidget {
 }
 
 class _UserDashboardScreenState extends State<UserDashboardScreen> {
-  bool _initialLoadRequested = false;
+  UserDashboardProvider? _loadRequestedBy;
+  String? _loadRequestedForUser;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!widget.autoLoad || _initialLoadRequested) {
+    if (!widget.autoLoad) {
       return;
     }
-    final profile = _resolveProfile(context);
-    if (profile != null) {
-      _initialLoadRequested = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          context.read<UserDashboardProvider>().load(profile);
-        }
-      });
+
+    final Profile? profile;
+    if (widget.profile != null) {
+      profile = widget.profile;
+    } else {
+      try {
+        profile = Provider.of<AuthProvider>(context).profile;
+      } on ProviderNotFoundException {
+        return;
+      }
     }
+    if (profile == null) {
+      return;
+    }
+    final loadedProfile = profile;
+
+    final provider = context.read<UserDashboardProvider>();
+    if (identical(provider, _loadRequestedBy) &&
+        loadedProfile.id == _loadRequestedForUser) {
+      return;
+    }
+
+    _loadRequestedBy = provider;
+    _loadRequestedForUser = loadedProfile.id;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted &&
+          identical(context.read<UserDashboardProvider>(), provider)) {
+        provider.load(loadedProfile);
+      }
+    });
   }
 
   Profile? _resolveProfile(BuildContext context) {
@@ -71,7 +93,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
     final profile = _resolveProfile(context);
 
     if (provider.isLoading ||
-        (_initialLoadRequested &&
+        (_loadRequestedBy != null &&
             provider.summary == null &&
             provider.errorMessage == null)) {
       return const DashboardLoadingView(
