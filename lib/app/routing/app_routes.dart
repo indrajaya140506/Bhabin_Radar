@@ -15,4 +15,6 @@ abstract final class AppRoutes {
   static const adminMap = '/admin/map';
   static const adminNotifications = '/admin/notifications';
   static const adminProfile = '/admin/profile';
+  static const adminProfileEdit = '/admin/profile/edit';
+  static const adminProfilePassword = '/admin/profile/change-password';
 }

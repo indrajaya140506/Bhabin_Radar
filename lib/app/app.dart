@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/auth/presentation/providers/auth_provider.dart';
 import '../features/dashboards/data/dashboard_repository.dart';
+import '../features/map/data/report_map_repository.dart';
 import '../features/notifications/data/notification_repository.dart';
 import '../features/profile/data/profile_repository.dart';
 import '../features/reports/data/admin_report_repository.dart';
@@ -26,6 +27,7 @@ class BhabinRadarApp extends StatefulWidget {
       notificationRepository = null,
       profileRepository = null,
       adminReportRepository = null,
+      reportMapRepository = null,
       _isTesting = false;
 
   @visibleForTesting
@@ -39,6 +41,7 @@ class BhabinRadarApp extends StatefulWidget {
     this.notificationRepository,
     this.profileRepository,
     this.adminReportRepository,
+    this.reportMapRepository,
   }) : _isTesting = true;
 
   final AppSession? initialSession;
@@ -49,6 +52,7 @@ class BhabinRadarApp extends StatefulWidget {
   final NotificationRepository? notificationRepository;
   final ProfileRepository? profileRepository;
   final AdminReportRepository? adminReportRepository;
+  final ReportMapRepository? reportMapRepository;
   final bool _isTesting;
 
   @override
@@ -74,6 +78,7 @@ class _BhabinRadarAppState extends State<BhabinRadarApp> {
     notificationRepository: widget.notificationRepository,
     profileRepository: widget.profileRepository,
     adminReportRepository: widget.adminReportRepository,
+    reportMapRepository: widget.reportMapRepository,
   );
 
   @override

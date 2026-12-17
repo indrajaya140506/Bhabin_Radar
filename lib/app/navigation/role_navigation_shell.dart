@@ -46,7 +46,8 @@ class RoleNavigationShell extends StatelessWidget {
 
   int _selectedIndex(List<_NavigationDestination> destinations, String path) {
     final index = destinations.indexWhere((destination) {
-      return destination.route == path;
+      return destination.route == path ||
+          path.startsWith('${destination.route}/');
     });
     return index < 0 ? 0 : index;
   }

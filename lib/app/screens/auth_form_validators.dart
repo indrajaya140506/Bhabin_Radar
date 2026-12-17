@@ -20,6 +20,19 @@ abstract final class AuthFormValidators {
     return null;
   }
 
+  static String? phone(String? value) {
+    final requiredError = requiredText(value, 'Nomor telepon');
+    if (requiredError != null) {
+      return requiredError;
+    }
+
+    final compact = value!.trim().replaceAll(RegExp(r'[\s-]'), '');
+    if (!RegExp(r'^\+?[0-9]{8,15}$').hasMatch(compact)) {
+      return 'Format nomor telepon tidak valid';
+    }
+    return null;
+  }
+
   static String? password(String? value) {
     return requiredText(value, 'Password');
   }

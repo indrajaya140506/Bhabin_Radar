@@ -13,10 +13,12 @@ class FakeAuthRepository implements AuthRepository {
       regionId: null,
     ),
     this.signInFailure,
+    this.signOutFailure,
   });
 
   final Profile profile;
   final AuthFailure? signInFailure;
+  final AuthFailure? signOutFailure;
   String? resentEmail;
   String? changedEmail;
   bool signedOut = false;
@@ -66,6 +68,9 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async {
+    if (signOutFailure case final failure?) {
+      throw failure;
+    }
     signedOut = true;
   }
 }

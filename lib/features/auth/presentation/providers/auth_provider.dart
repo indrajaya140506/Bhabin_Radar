@@ -147,6 +147,21 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  bool applyProfileUpdate(Profile updatedProfile) {
+    final currentProfile = _profile;
+    if (currentProfile == null ||
+        updatedProfile.id != currentProfile.id ||
+        updatedProfile.role != currentProfile.role ||
+        updatedProfile.regionId != currentProfile.regionId) {
+      return false;
+    }
+
+    _profile = updatedProfile;
+    _errorMessage = null;
+    notifyListeners();
+    return true;
+  }
+
   void clearMessages() {
     _errorMessage = null;
     _successMessage = null;

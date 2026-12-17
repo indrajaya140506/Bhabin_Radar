@@ -113,7 +113,7 @@ class _ReportMapContent extends StatelessWidget {
                     right: 12,
                     bottom: 8,
                     child: Text(
-                      'Atribusi peta ditampilkan saat provider tile disetujui.',
+                      'Peta dasar belum aktif. Titik ditampilkan berdasarkan koordinat sampai provider tile disetujui.',
                       key: Key('report-map-attribution'),
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 11),
@@ -263,12 +263,21 @@ class _SelectedReportSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final locationName = point.locationName?.trim();
+    final locationDetails = locationName == null || locationName.isEmpty
+        ? ''
+        : '$locationName • ';
     return Card(
       key: const Key('report-map-selected-summary'),
       margin: const EdgeInsets.all(12),
       child: ListTile(
         title: Text('${point.reportNumber} - ${point.title}'),
-        subtitle: Text('${point.category} • ${point.status}'),
+        subtitle: Text(
+          '${point.category} • ${point.status}\n'
+          '$locationDetails'
+          '${point.latitude.toStringAsFixed(5)}, '
+          '${point.longitude.toStringAsFixed(5)}',
+        ),
         trailing: IconButton(
           key: const Key('report-map-clear-selection'),
           onPressed: onClose,
@@ -286,19 +295,18 @@ class _MapGridPainter extends CustomPainter {
     final paint = Paint()
       ..color = Colors.grey.shade300
       ..strokeWidth = 1;
-    for (var x = 0.0; x <= size.width; x += 48) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
-    }
-    for (var y = 0.0; y <= size.height; y += 48) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
-    }
-
     canvas.drawRect(
       Offset.zero & size,
       Paint()
         ..color = Colors.grey.shade50
         ..style = PaintingStyle.fill,
     );
+    for (var x = 0.0; x <= size.width; x += 48) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+    }
+    for (var y = 0.0; y <= size.height; y += 48) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
   }
 
   @override

@@ -37,6 +37,58 @@ void main() {
       expect(authProvider.isLoading, isFalse);
     });
 
+    test('applies profile updates without allowing role or region changes', () async {
+      const profile = Profile(
+        id: 'admin-id',
+        fullName: 'Test Admin',
+        email: 'admin@example.com',
+        phone: '+628123456789',
+        role: ProfileRole.admin,
+        photoUrl: null,
+        regionId: '510806',
+      );
+      final sessionProvider = SessionProvider();
+      final authProvider = AuthProvider(
+        repository: FakeAuthRepository(profile: profile),
+        sessionProvider: sessionProvider,
+      );
+      addTearDown(authProvider.dispose);
+      addTearDown(sessionProvider.dispose);
+      await authProvider.initialize();
+
+      expect(
+        authProvider.applyProfileUpdate(
+          const Profile(
+            id: 'admin-id',
+            fullName: 'Admin Baru',
+            email: 'admin@example.com',
+            phone: '+628987654321',
+            role: ProfileRole.admin,
+            photoUrl: null,
+            regionId: '510806',
+          ),
+        ),
+        isTrue,
+      );
+      expect(authProvider.profile?.fullName, 'Admin Baru');
+
+      expect(
+        authProvider.applyProfileUpdate(
+          const Profile(
+            id: 'admin-id',
+            fullName: 'Admin Lintas Wilayah',
+            email: 'admin@example.com',
+            phone: '+628987654321',
+            role: ProfileRole.admin,
+            photoUrl: null,
+            regionId: '510801',
+          ),
+        ),
+        isFalse,
+      );
+      expect(authProvider.profile?.regionId, '510806');
+    });
+
     test('keeps unauthenticated state and surfaces login errors', () async {
       final sessionProvider = SessionProvider();
       final authProvider = AuthProvider(

@@ -15,6 +15,38 @@ void main() {
     longitude: 115.21,
   );
 
+  test('maps report location fields from Supabase response', () {
+    final point = MapReportPoint.fromJson({
+      'report_number': 'BR-20261217-0001',
+      'title': 'Lampu jalan mati',
+      'category': 'Infrastruktur',
+      'status': 'Diverifikasi',
+      'region_id': 'ADMIN_BALI_1',
+      'latitude': -8.65,
+      'longitude': 115.21,
+      'location_name': 'Singaraja',
+    });
+
+    expect(point.reportNumber, 'BR-20261217-0001');
+    expect(point.locationName, 'Singaraja');
+    expect(point.latitude, -8.65);
+  });
+
+  test('rejects malformed report coordinates', () {
+    expect(
+      () => MapReportPoint.fromJson({
+        'report_number': 'BR-INVALID',
+        'title': 'Koordinat tidak valid',
+        'category': 'Umum',
+        'status': 'Menunggu Verifikasi',
+        'region_id': 'ADMIN_BALI_1',
+        'latitude': 'not-a-number',
+        'longitude': 115.21,
+      }),
+      throwsFormatException,
+    );
+  });
+
   test('provider loads only points returned for Admin region', () async {
     final repository = ReportMapRepositoryImpl(
       dataSource: InMemoryReportMapDataSource(
@@ -57,6 +89,23 @@ void main() {
     await provider.load();
 
     expect(provider.state, ReportMapState.empty);
+  });
+
+  test('repository rejects an Admin without an assigned region', () async {
+    final repository = ReportMapRepositoryImpl(
+      dataSource: InMemoryReportMapDataSource(points: const [validPoint]),
+    );
+
+    await expectLater(
+      repository.fetchForAdminRegion(' '),
+      throwsA(
+        isA<ReportMapDataException>().having(
+          (error) => error.message,
+          'message',
+          'Wilayah tugas Admin tidak tersedia.',
+        ),
+      ),
+    );
   });
 
   test('provider exposes connection error state', () async {

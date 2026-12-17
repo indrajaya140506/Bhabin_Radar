@@ -12,6 +12,8 @@ import 'package:bhabin_radar/features/auth/models/profile.dart';
 import 'package:bhabin_radar/features/auth/presentation/providers/auth_provider.dart';
 import 'package:bhabin_radar/features/dashboards/data/dashboard_repository.dart';
 import 'package:bhabin_radar/features/dashboards/models/dashboard_summary.dart';
+import 'package:bhabin_radar/features/map/data/report_map_repository.dart';
+import 'package:bhabin_radar/features/map/models/map_report_point.dart';
 import 'package:bhabin_radar/features/notifications/data/notification_repository.dart';
 import 'package:bhabin_radar/features/notifications/models/app_notification.dart';
 import 'package:bhabin_radar/features/profile/data/profile_repository.dart';
@@ -22,21 +24,34 @@ import '../../support/fake_auth_repository.dart';
 import '../../support/fake_admin_report_repository.dart';
 
 class _RouterNotificationRepository implements NotificationRepository {
+  _RouterNotificationRepository({
+    this.userId = 'user-1',
+    this.title = 'Laporan berhasil dikirim',
+    this.message = 'Laporan BR-20261217-0001 telah diterima.',
+  });
+
+  final String userId;
+  final String title;
+  final String message;
+  final List<String> markedIds = [];
+
   @override
   Future<List<AppNotification>> fetchNotifications() async => [
     AppNotification(
       id: 'notification-1',
-      userId: 'user-1',
+      userId: userId,
       reportId: 'report-1',
-      title: 'Laporan berhasil dikirim',
-      message: 'Laporan BR-20261217-0001 telah diterima.',
+      title: title,
+      message: message,
       isRead: false,
       createdAt: DateTime.utc(2026, 12, 17, 7),
     ),
   ];
 
   @override
-  Future<void> markAsRead(String notificationId) async {}
+  Future<void> markAsRead(String notificationId) async {
+    markedIds.add(notificationId);
+  }
 }
 
 class _RouterUserReportRepository implements UserReportRepository {
@@ -109,6 +124,80 @@ class _RouterProfileRepository implements ProfileRepository {
     required String fileExtension,
   }) async => 'profiles/user-1/avatar.$fileExtension';
 }
+
+class _RouterAdminProfileRepository implements ProfileRepository {
+  _RouterAdminProfileRepository(this.profile);
+
+  Profile profile;
+  String? savedName;
+  String? savedPhone;
+
+  @override
+  Future<Profile> fetchOwnProfile() async => profile;
+
+  @override
+  Future<Profile> updateOwnProfile({
+    required String fullName,
+    required String phone,
+    String? photoUrl,
+  }) async {
+    savedName = fullName;
+    savedPhone = phone;
+    profile = Profile(
+      id: profile.id,
+      fullName: fullName,
+      email: profile.email,
+      phone: phone,
+      role: profile.role,
+      photoUrl: photoUrl ?? profile.photoUrl,
+      regionId: profile.regionId,
+    );
+    return profile;
+  }
+
+  @override
+  Future<void> requestEmailChange(String newEmail) async {}
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {}
+
+  @override
+  Future<String?> createSignedPhotoUrl(String photoPath) async => null;
+
+  @override
+  Future<String> uploadProfilePhoto({
+    required Uint8List bytes,
+    required String fileExtension,
+  }) async => 'profiles/${profile.id}/avatar.$fileExtension';
+}
+
+class _RouterReportMapRepository implements ReportMapRepository {
+  _RouterReportMapRepository(this.points);
+
+  final List<MapReportPoint> points;
+  String? requestedRegionId;
+
+  @override
+  Future<List<MapReportPoint>> fetchForAdminRegion(String adminRegionId) async {
+    requestedRegionId = adminRegionId;
+    return points
+        .where((point) => point.regionId == adminRegionId)
+        .toList(growable: false);
+  }
+}
+
+const _adminProfile = Profile(
+  id: 'admin-1',
+  fullName: 'Aiptu Made',
+  email: 'made@example.com',
+  phone: '+628111222333',
+  role: ProfileRole.admin,
+  photoUrl: null,
+  regionId: '510806',
+);
 
 void main() {
   group('App routing', () {
@@ -342,16 +431,342 @@ void main() {
           findsNothing,
         );
       }
+    });
+
+    testWidgets('Admin map loads reports only for the assigned region', (
+      tester,
+    ) async {
+      final mapRepository = _RouterReportMapRepository([
+        const MapReportPoint(
+          reportNumber: 'BR-20261217-0001',
+          title: 'Gangguan di Buleleng',
+          category: 'Keributan',
+          status: 'Menunggu Verifikasi',
+          regionId: '510806',
+          latitude: -8.112,
+          longitude: 115.089,
+          locationName: 'Buleleng',
+        ),
+        const MapReportPoint(
+          reportNumber: 'BR-20261217-0002',
+          title: 'Laporan Wilayah Lain',
+          category: 'Pencurian',
+          status: 'Selesai',
+          regionId: '510801',
+          latitude: -8.10,
+          longitude: 115.10,
+        ),
+      ]);
+
+      await _pumpApp(
+        tester,
+        initialSession: const AppSession(role: AppRole.admin),
+        initialLocation: AppRoutes.adminDashboard,
+        authRepository: FakeAuthRepository(profile: _adminProfile),
+        reportMapRepository: mapRepository,
+      );
+      final authContext = tester.element(find.byType(MaterialApp));
+      await Provider.of<AuthProvider>(authContext, listen: false).initialize();
+      await tester.pumpAndSettle();
 
       await tester.tap(
-        find.descendant(of: navigationBar, matching: find.text('Peta Lokasi')),
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Peta Lokasi'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(mapRepository.requestedRegionId, '510806');
+      expect(
+        find.byKey(const Key('map-marker-BR-20261217-0001')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('map-marker-BR-20261217-0002')),
+        findsNothing,
+      );
+      await tester.tap(find.byKey(const Key('map-marker-BR-20261217-0001')));
+      await tester.pump();
+
+      expect(
+        find.textContaining('Buleleng • -8.11200, 115.08900'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Peta dasar belum aktif'), findsOneWidget);
+    });
+
+    testWidgets('Admin map waits for the restored profile before loading', (
+      tester,
+    ) async {
+      final mapRepository = _RouterReportMapRepository([
+        const MapReportPoint(
+          reportNumber: 'BR-20261217-0001',
+          title: 'Gangguan di Buleleng',
+          category: 'Keributan',
+          status: 'Menunggu Verifikasi',
+          regionId: '510806',
+          latitude: -8.112,
+          longitude: 115.089,
+        ),
+      ]);
+
+      await _pumpApp(
+        tester,
+        initialSession: const AppSession(role: AppRole.admin),
+        initialLocation: AppRoutes.adminMap,
+        authRepository: FakeAuthRepository(profile: _adminProfile),
+        reportMapRepository: mapRepository,
+      );
+      final authContext = tester.element(find.byType(MaterialApp));
+      final authProvider = Provider.of<AuthProvider>(
+        authContext,
+        listen: false,
+      );
+      await authProvider.initialize();
+      await tester.pumpAndSettle();
+
+      expect(authProvider.profile?.regionId, '510806');
+      expect(mapRepository.requestedRegionId, '510806');
+      expect(
+        find.byKey(const Key('map-marker-BR-20261217-0001')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Admin notification route loads and marks its notification', (
+      tester,
+    ) async {
+      final notificationRepository = _RouterNotificationRepository(
+        userId: _adminProfile.id,
+        title: 'Laporan baru di wilayah Anda',
+        message: 'Laporan BR-20261217-0001 menunggu verifikasi.',
+      );
+
+      await _pumpApp(
+        tester,
+        initialSession: const AppSession(role: AppRole.admin),
+        initialLocation: AppRoutes.adminDashboard,
+        authRepository: FakeAuthRepository(profile: _adminProfile),
+        notificationRepository: notificationRepository,
+      );
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Notifikasi'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Notifikasi Admin'), findsOneWidget);
+      expect(find.text('Laporan baru di wilayah Anda'), findsOneWidget);
+      await tester.tap(
+        find.byKey(const ValueKey('notification-mark-read-notification-1')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(notificationRepository.markedIds, ['notification-1']);
+      expect(
+        find.byKey(const ValueKey('notification-mark-read-notification-1')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('Admin profile edits allowed fields and opens account flows', (
+      tester,
+    ) async {
+      final profileRepository = _RouterAdminProfileRepository(_adminProfile);
+
+      await _pumpApp(
+        tester,
+        initialSession: const AppSession(role: AppRole.admin),
+        initialLocation: AppRoutes.adminDashboard,
+        authRepository: FakeAuthRepository(profile: _adminProfile),
+        profileRepository: profileRepository,
+      );
+      final authContext = tester.element(find.byType(MaterialApp));
+      final authProvider = Provider.of<AuthProvider>(
+        authContext,
+        listen: false,
+      );
+      await authProvider.initialize();
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Profil'),
+        ),
       );
       await tester.pumpAndSettle();
 
       expect(
-        find.byKey(const ValueKey('page-title-Peta Lokasi')),
+        find.byKey(const ValueKey('admin-profile-screen')),
         findsOneWidget,
       );
+      expect(find.text('Aiptu Made'), findsOneWidget);
+      expect(find.text('510806'), findsOneWidget);
+
+      await tester.drag(
+        find.byKey(const ValueKey('admin-profile-screen')),
+        const Offset(0, -240),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('admin-profile-edit')),
+      );
+      await tester.tap(find.byKey(const ValueKey('admin-profile-edit')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('admin-profile-edit-screen')),
+        findsOneWidget,
+      );
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        4,
+      );
+
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('admin-profile-request-email-change')),
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('admin-profile-request-email-change')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('change-email-screen')), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const ValueKey('admin-profile-full-name')),
+        'Aiptu Made Baru',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('admin-profile-phone')),
+        'not-a-phone',
+      );
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -180),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('admin-profile-save')),
+      );
+      await tester.tap(find.byKey(const ValueKey('admin-profile-save')));
+      await tester.pumpAndSettle();
+      expect(find.text('Format nomor telepon tidak valid'), findsOneWidget);
+      expect(profileRepository.savedName, isNull);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('admin-profile-phone')),
+        '+628112223344',
+      );
+      await tester.tap(find.byKey(const ValueKey('admin-profile-save')));
+      await tester.pumpAndSettle();
+
+      expect(profileRepository.savedName, 'Aiptu Made Baru');
+      expect(profileRepository.savedPhone, '+628112223344');
+      expect(authProvider.profile?.fullName, 'Aiptu Made Baru');
+      expect(find.text('Profil berhasil disimpan.'), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Aiptu Made Baru'), findsOneWidget);
+
+      await tester.drag(
+        find.byKey(const ValueKey('admin-profile-screen')),
+        const Offset(0, -180),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('admin-profile-change-password')),
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('admin-profile-change-password')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('change-password-screen')),
+        findsOneWidget,
+      );
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        4,
+      );
+    });
+
+    testWidgets('Admin can log out from the profile menu', (tester) async {
+      final authRepository = FakeAuthRepository(profile: _adminProfile);
+
+      await _pumpApp(
+        tester,
+        initialSession: const AppSession(role: AppRole.admin),
+        initialLocation: AppRoutes.adminProfile,
+        authRepository: authRepository,
+      );
+      final authContext = tester.element(find.byType(MaterialApp));
+      await Provider.of<AuthProvider>(authContext, listen: false).initialize();
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('admin-profile-screen')),
+        findsOneWidget,
+      );
+      await tester.drag(
+        find.byKey(const ValueKey('admin-profile-screen')),
+        const Offset(0, -600),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('admin-profile-logout-button')),
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('admin-profile-logout-button')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(authRepository.signedOut, isTrue);
+      expect(_sessionProvider(tester).session, isNull);
+      expect(find.byKey(const ValueKey('login-screen')), findsOneWidget);
+    });
+
+    testWidgets('Admin logout failure keeps the session and shows an error', (
+      tester,
+    ) async {
+      final authRepository = FakeAuthRepository(
+        profile: _adminProfile,
+        signOutFailure: const AuthFailure('Koneksi logout gagal.'),
+      );
+
+      await _pumpApp(
+        tester,
+        initialSession: const AppSession(role: AppRole.admin),
+        initialLocation: AppRoutes.adminProfile,
+        authRepository: authRepository,
+      );
+      final authContext = tester.element(find.byType(MaterialApp));
+      await Provider.of<AuthProvider>(authContext, listen: false).initialize();
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('admin-profile-screen')),
+        findsOneWidget,
+      );
+      await tester.drag(
+        find.byKey(const ValueKey('admin-profile-screen')),
+        const Offset(0, -600),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('admin-profile-logout-button')),
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('admin-profile-logout-button')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(authRepository.signedOut, isFalse);
+      expect(_sessionProvider(tester).session?.role, AppRole.admin);
+      expect(find.text('Koneksi logout gagal.'), findsOneWidget);
     });
 
     testWidgets('Admin dashboard loads data for its assigned region', (
@@ -576,6 +991,8 @@ Future<void> _pumpApp(
   ProfileRepository? profileRepository,
   AuthRepository? authRepository,
   AdminReportRepository? adminReportRepository,
+  ReportMapRepository? reportMapRepository,
+  NotificationRepository? notificationRepository,
 }) async {
   await tester.pumpWidget(
     BhabinRadarApp.forTesting(
@@ -584,9 +1001,11 @@ Future<void> _pumpApp(
       authRepository: authRepository ?? FakeAuthRepository(),
       dashboardRepository: dashboardRepository ?? FakeDashboardRepository(),
       userReportRepository: _RouterUserReportRepository(),
-      notificationRepository: _RouterNotificationRepository(),
+      notificationRepository:
+          notificationRepository ?? _RouterNotificationRepository(),
       profileRepository: profileRepository ?? _RouterProfileRepository(),
       adminReportRepository: adminReportRepository,
+      reportMapRepository: reportMapRepository,
     ),
   );
   await tester.pumpAndSettle();

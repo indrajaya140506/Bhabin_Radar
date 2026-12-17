@@ -5,16 +5,25 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/services/image_picker_service.dart';
 import '../../core/services/location_service.dart';
+import '../../features/auth/models/profile.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/dashboards/data/dashboard_repository.dart';
 import '../../features/dashboards/presentation/providers/admin_dashboard_provider.dart';
 import '../../features/dashboards/presentation/providers/user_dashboard_provider.dart';
 import '../../features/dashboards/presentation/screens/admin_dashboard_screen.dart';
 import '../../features/dashboards/presentation/screens/user_dashboard_screen.dart';
+import '../../features/map/data/report_map_repository.dart';
+import '../../features/map/presentation/providers/report_map_provider.dart';
+import '../../features/map/presentation/screens/report_map_screen.dart';
 import '../../features/notifications/data/notification_repository.dart';
 import '../../features/notifications/presentation/providers/notification_provider.dart';
+import '../../features/notifications/presentation/screens/admin_notifications_screen.dart';
 import '../../features/notifications/presentation/screens/user_notifications_screen.dart';
 import '../../features/profile/data/profile_repository.dart';
+import '../../features/profile/presentation/providers/admin_profile_provider.dart';
+import '../../features/profile/presentation/screens/admin_change_password_screen.dart';
+import '../../features/profile/presentation/screens/admin_profile_edit_screen.dart';
+import '../../features/profile/presentation/screens/admin_profile_screen.dart';
 import '../../features/profile/presentation/providers/user_profile_provider.dart';
 import '../../features/profile/presentation/screens/user_profile_screen.dart';
 import '../../features/reports/data/admin_report_repository.dart';
@@ -31,7 +40,6 @@ import '../navigation/role_navigation_shell.dart';
 import '../screens/change_email_screen.dart';
 import '../screens/change_password_screen.dart';
 import '../screens/login_screen.dart';
-import '../screens/navigation_placeholder_screen.dart';
 import '../screens/register_screen.dart';
 import 'app_routes.dart';
 import 'session_provider.dart';
@@ -44,6 +52,7 @@ GoRouter createAppRouter(
   NotificationRepository? notificationRepository,
   ProfileRepository? profileRepository,
   AdminReportRepository? adminReportRepository,
+  ReportMapRepository? reportMapRepository,
 }) {
   return GoRouter(
     initialLocation: initialLocation,
@@ -163,16 +172,7 @@ GoRouter createAppRouter(
                         SupabaseProfileRepository(Supabase.instance.client),
                   ),
                   child: UserProfileScreen(
-                    onSignOut: () async {
-                      final authProvider = context.read<AuthProvider>();
-                      await authProvider.signOut();
-                      final errorMessage = authProvider.errorMessage;
-                      if (errorMessage != null && context.mounted) {
-                        ScaffoldMessenger.of(
-                          context,
-                        ).showSnackBar(SnackBar(content: Text(errorMessage)));
-                      }
-                    },
+                    onSignOut: () => _signOut(context),
                   ),
                 ),
           ),
@@ -239,19 +239,65 @@ GoRouter createAppRouter(
           GoRoute(
             path: AppRoutes.adminMap,
             builder: (context, state) =>
-                const NavigationPlaceholderScreen(title: 'Peta Lokasi'),
+                _AdminReportMapRoute(repository: reportMapRepository),
           ),
           GoRoute(
             path: AppRoutes.adminNotifications,
             builder: (context, state) =>
-                const NavigationPlaceholderScreen(title: 'Notifikasi'),
+                ChangeNotifierProvider<NotificationProvider>(
+                  create: (_) => NotificationProvider(
+                    repository:
+                        notificationRepository ??
+                        SupabaseNotificationRepository(
+                          Supabase.instance.client,
+                        ),
+                  ),
+                  child: const AdminNotificationsScreen(),
+                ),
           ),
           GoRoute(
             path: AppRoutes.adminProfile,
-            builder: (context, state) => const NavigationPlaceholderScreen(
-              title: 'Profil',
-              showAccountActions: true,
+            builder: (context, state) => AdminProfileScreen(
+              onEditProfile: () {
+                context.push(AppRoutes.adminProfileEdit);
+              },
+              onChangePassword: () {
+                context.push(AppRoutes.adminProfilePassword);
+              },
+              onSignOut: () => _signOut(context),
             ),
+            routes: [
+              GoRoute(
+                path: 'edit',
+                builder: (context, state) {
+                  final repository =
+                      profileRepository ??
+                      SupabaseProfileRepository(Supabase.instance.client);
+                  final authProvider = context.read<AuthProvider>();
+                  return ChangeNotifierProvider<AdminProfileProvider>(
+                    create: (_) => AdminProfileProvider(
+                      repository: repository,
+                      onProfileUpdated: authProvider.applyProfileUpdate,
+                    ),
+                    child: Scaffold(
+                      appBar: AppBar(
+                        title: const Text('Edit Profil Admin'),
+                      ),
+                      body: AdminProfileEditScreen(
+                        onRequestEmailChange: () {
+                          context.push(AppRoutes.changeEmail);
+                        },
+                      ),
+                    ),
+                  );
+                },
+              ),
+              GoRoute(
+                path: 'change-password',
+                builder: (context, state) =>
+                    const AdminChangePasswordScreen(),
+              ),
+            ],
           ),
         ],
       ),
@@ -261,9 +307,66 @@ GoRouter createAppRouter(
   );
 }
 
+class _AdminReportMapRoute extends StatelessWidget {
+  const _AdminReportMapRoute({required this.repository});
+
+  final ReportMapRepository? repository;
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer2<SessionProvider, AuthProvider>(
+      builder: (context, sessionProvider, authProvider, _) {
+        if (sessionProvider.isLoading || authProvider.isLoading) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Peta Lokasi Laporan')),
+            body: const Center(
+              child: CircularProgressIndicator(
+                key: Key('admin-map-profile-loading'),
+              ),
+            ),
+          );
+        }
+
+        final profile = authProvider.profile;
+        final adminRegionId = profile?.role == ProfileRole.admin
+            ? profile?.regionId ?? ''
+            : '';
+        return ChangeNotifierProvider<ReportMapProvider>(
+          key: ValueKey(adminRegionId),
+          create: (_) => ReportMapProvider(
+            repository:
+                repository ??
+                ReportMapRepositoryImpl(
+                  dataSource: SupabaseReportMapDataSource(
+                    Supabase.instance.client,
+                  ),
+                ),
+            adminRegionId: adminRegionId,
+          ),
+          child: Builder(
+            builder: (mapContext) =>
+                ReportMapScreen(provider: mapContext.read<ReportMapProvider>()),
+          ),
+        );
+      },
+    );
+  }
+}
+
 String _homeRouteForRole(AppRole role) {
   return switch (role) {
     AppRole.user => AppRoutes.userHome,
     AppRole.admin => AppRoutes.adminDashboard,
   };
+}
+
+Future<void> _signOut(BuildContext context) async {
+  final authProvider = context.read<AuthProvider>();
+  await authProvider.signOut();
+  final errorMessage = authProvider.errorMessage;
+  if (errorMessage != null && context.mounted) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(errorMessage)));
+  }
 }

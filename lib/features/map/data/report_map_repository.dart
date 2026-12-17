@@ -1,3 +1,7 @@
+import 'dart:io';
+
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../models/map_report_point.dart';
 
 enum ReportMapDataErrorType { connection, invalidData, unavailable }
@@ -14,6 +18,57 @@ class ReportMapDataException implements Exception {
 
 abstract class ReportMapDataSource {
   Future<List<MapReportPoint>> fetchPoints(String adminRegionId);
+}
+
+class SupabaseReportMapDataSource implements ReportMapDataSource {
+  const SupabaseReportMapDataSource(this._client);
+
+  final SupabaseClient _client;
+
+  static const _reportColumns =
+      'report_number, title, category, status, region_id, latitude, '
+      'longitude, location_name';
+
+  @override
+  Future<List<MapReportPoint>> fetchPoints(String adminRegionId) async {
+    try {
+      final rows = await _client
+          .from('reports')
+          .select(_reportColumns)
+          .eq('region_id', adminRegionId)
+          .order('created_at', ascending: false);
+      return rows
+          .map((row) => MapReportPoint.fromJson(Map<String, dynamic>.from(row)))
+          .toList(growable: false);
+    } on FormatException {
+      throw const ReportMapDataException(
+        type: ReportMapDataErrorType.invalidData,
+        message: 'Data laporan peta yang diterima tidak valid.',
+      );
+    } on PostgrestException catch (error) {
+      final normalizedMessage = error.message.toLowerCase();
+      final isPermissionError =
+          normalizedMessage.contains('permission') ||
+          normalizedMessage.contains('rls');
+      throw ReportMapDataException(
+        type: ReportMapDataErrorType.unavailable,
+        message: isPermissionError
+            ? 'Anda tidak memiliki izin untuk memuat laporan di wilayah tugas ini.'
+            : 'Data peta gagal dimuat dari server. Periksa koneksi dan coba lagi.',
+      );
+    } on AuthException {
+      throw const ReportMapDataException(
+        type: ReportMapDataErrorType.unavailable,
+        message: 'Sesi tidak valid. Silakan login kembali.',
+      );
+    } on SocketException {
+      throw const ReportMapDataException(
+        type: ReportMapDataErrorType.connection,
+        message:
+            'Tidak dapat terhubung ke layanan peta. Periksa koneksi internet.',
+      );
+    }
+  }
 }
 
 class InMemoryReportMapDataSource implements ReportMapDataSource {

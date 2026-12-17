@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -5,10 +7,63 @@ import 'package:provider/provider.dart';
 import 'package:bhabin_radar/app/routing/session_provider.dart';
 import 'package:bhabin_radar/features/auth/models/profile.dart';
 import 'package:bhabin_radar/features/auth/presentation/providers/auth_provider.dart';
+import 'package:bhabin_radar/features/profile/data/profile_repository.dart';
 import 'package:bhabin_radar/features/profile/presentation/screens/admin_change_password_screen.dart';
 import 'package:bhabin_radar/features/profile/presentation/screens/admin_profile_edit_screen.dart';
 import 'package:bhabin_radar/features/profile/presentation/screens/admin_profile_screen.dart';
+import 'package:bhabin_radar/features/profile/presentation/providers/admin_profile_provider.dart';
 import '../../support/fake_auth_repository.dart';
+
+class _AdminProfileRepository implements ProfileRepository {
+  _AdminProfileRepository({this.updateFailure});
+
+  final ProfileFailure? updateFailure;
+  String? savedName;
+  String? savedPhone;
+
+  @override
+  Future<Profile> fetchOwnProfile() async => _adminProfile;
+
+  @override
+  Future<Profile> updateOwnProfile({
+    required String fullName,
+    required String phone,
+    String? photoUrl,
+  }) async {
+    if (updateFailure case final failure?) {
+      throw failure;
+    }
+    savedName = fullName;
+    savedPhone = phone;
+    return Profile(
+      id: _adminProfile.id,
+      fullName: fullName,
+      email: _adminProfile.email,
+      phone: phone,
+      role: _adminProfile.role,
+      photoUrl: photoUrl ?? _adminProfile.photoUrl,
+      regionId: _adminProfile.regionId,
+    );
+  }
+
+  @override
+  Future<void> requestEmailChange(String newEmail) async {}
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {}
+
+  @override
+  Future<String?> createSignedPhotoUrl(String photoPath) async => null;
+
+  @override
+  Future<String> uploadProfilePhoto({
+    required Uint8List bytes,
+    required String fileExtension,
+  }) async => 'profiles/${_adminProfile.id}/avatar.$fileExtension';
+}
 
 void main() {
   group('AdminProfileScreen', () {
@@ -56,18 +111,13 @@ void main() {
     ) async {
       final authProvider = await _createAuthProvider(_adminProfile);
       addTearDown(authProvider.dispose);
-      String? savedName;
-      String? savedPhone;
+      final profileRepository = _AdminProfileRepository();
 
       await tester.pumpWidget(
         _app(
           authProvider,
-          AdminProfileEditScreen(
-            onSave: ({required fullName, required phone}) async {
-              savedName = fullName;
-              savedPhone = phone;
-            },
-          ),
+          const AdminProfileEditScreen(),
+          profileRepository: profileRepository,
         ),
       );
       await tester.pumpAndSettle();
@@ -83,7 +133,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Nama petugas wajib diisi'), findsOneWidget);
-      expect(savedName, isNull);
+      expect(profileRepository.savedName, isNull);
 
       await tester.enterText(
         find.byKey(const ValueKey('admin-profile-full-name')),
@@ -104,29 +154,27 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('admin-profile-save')));
       await tester.pumpAndSettle();
 
-      expect(savedName, 'Wahyu Baru');
-      expect(savedPhone, '+628987654321');
+      expect(profileRepository.savedName, 'Wahyu Baru');
+      expect(profileRepository.savedPhone, '+628987654321');
       expect(find.text('Profil berhasil disimpan.'), findsOneWidget);
       expect(find.text('Kode wilayah tugas'), findsOneWidget);
       expect(find.text('Role'), findsOneWidget);
       expect(find.byType(DropdownButton<String>), findsNothing);
     });
 
-    testWidgets('shows save failures and blocks saving without T13 callback', (
+    testWidgets('shows repository failures when saving the profile', (
       tester,
     ) async {
       final authProvider = await _createAuthProvider(_adminProfile);
       addTearDown(authProvider.dispose);
+      final profileRepository = _AdminProfileRepository(
+        updateFailure: const ProfileFailure('Profil tidak dapat disimpan.'),
+      );
       await tester.pumpWidget(
         _app(
           authProvider,
-          AdminProfileEditScreen(
-            onSave: ({required fullName, required phone}) async {
-              throw const AdminProfileSaveFailure(
-                'Profil tidak dapat disimpan.',
-              );
-            },
-          ),
+          const AdminProfileEditScreen(),
+          profileRepository: profileRepository,
         ),
       );
       await tester.pumpAndSettle();
@@ -137,19 +185,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Profil tidak dapat disimpan.'), findsOneWidget);
-
-      await tester.pumpWidget(
-        _app(authProvider, const AdminProfileEditScreen()),
-      );
-      await tester.pumpAndSettle();
-      final saveButton = tester.widget<FilledButton>(
-        find.byKey(const ValueKey('admin-profile-save')),
-      );
-      expect(saveButton.onPressed, isNull);
-      expect(
-        find.byKey(const ValueKey('admin-profile-save-blocked')),
-        findsOneWidget,
-      );
     });
   });
 
@@ -206,9 +241,21 @@ Future<AuthProvider> _createAuthProvider(Profile profile) async {
   return provider;
 }
 
-Widget _app(AuthProvider authProvider, Widget screen) {
-  return ChangeNotifierProvider<AuthProvider>.value(
-    value: authProvider,
+Widget _app(
+  AuthProvider authProvider,
+  Widget screen, {
+  ProfileRepository? profileRepository,
+}) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
+      ChangeNotifierProvider<AdminProfileProvider>(
+        create: (_) => AdminProfileProvider(
+          repository: profileRepository ?? _AdminProfileRepository(),
+          onProfileUpdated: authProvider.applyProfileUpdate,
+        ),
+      ),
+    ],
     child: MaterialApp(home: Scaffold(body: screen)),
   );
 }

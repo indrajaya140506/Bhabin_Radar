@@ -17,6 +17,7 @@ void main() {
     regionId: 'ADMIN_BALI_1',
     latitude: -8.65,
     longitude: 115.21,
+    locationName: 'Singaraja',
   );
 
   testWidgets('shows loading state while report map loads', (tester) async {
@@ -103,6 +104,10 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('BR-20261217-0001 - Lampu jalan mati'), findsOneWidget);
+    expect(
+      find.textContaining('Singaraja • -8.65000, 115.21000'),
+      findsOneWidget,
+    );
   });
 }
 

@@ -9,10 +9,12 @@ class AdminProfileScreen extends StatelessWidget {
     super.key,
     this.onEditProfile,
     this.onChangePassword,
+    this.onSignOut,
   });
 
   final VoidCallback? onEditProfile;
   final VoidCallback? onChangePassword;
+  final VoidCallback? onSignOut;
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +96,15 @@ class AdminProfileScreen extends StatelessWidget {
           const _IntegrationNote(
             message: 'Navigasi ubah password menunggu integrasi route T02.',
           ),
+        if (onSignOut case final callback?) ...[
+          const SizedBox(height: 12),
+          TextButton.icon(
+            key: const ValueKey('admin-profile-logout-button'),
+            onPressed: callback,
+            icon: const Icon(Icons.logout),
+            label: const Text('Logout'),
+          ),
+        ],
         if (authProvider.pendingEmailChange case final email?) ...[
           const SizedBox(height: 16),
           Text(

@@ -4,6 +4,105 @@
 
 ## Catatan Aktivitas
 
+## Task: T14 - Menambahkan Logout Admin
+
+- **Tanggal:** 2026-12-18
+- **ID Task:** T14 (aksi logout pada Profil Admin; disetujui kelompok)
+
+### Prompt asli
+
+```text
+tambahkan menu logout di admin
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Menambahkan tombol Logout pada Profil Admin dan menghubungkannya ke `AuthProvider.signOut`.
+2. Menggunakan penanganan logout bersama untuk User/Admin; kegagalan tetap ditampilkan tanpa menghapus sesi.
+3. Menambahkan test logout Admin untuk kondisi berhasil dan gagal.
+
+### File dibuat atau diubah
+
+- `lib/app/routing/app_router.dart`
+- `lib/features/profile/presentation/screens/admin_profile_screen.dart`
+- `test/app/routing/app_router_test.dart`
+- `test/support/fake_auth_repository.dart`
+- `docs/ai-log/Sunia.md`
+
+### Verifikasi Mahasiswa
+
+Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
+
+## Task: T12/T14 - Menghubungkan Notifikasi dan Profil Admin
+
+- **Tanggal:** 2026-12-17
+- **ID Task:** T12, T14 (integrasi route dan penyimpanan profil Admin)
+
+### Prompt asli
+
+```text
+lanjutkan fitur notifikasi untuk admin dan juga profile agar berfungsi
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Menghubungkan menu Notifikasi Admin ke screen, Provider, dan Repository yang sudah tersedia.
+2. Menghubungkan Profil, Edit Profil, perubahan email terverifikasi, dan Ubah Password Admin ke alur yang tersedia.
+3. Menambahkan Provider simpan profil dengan validasi telepon serta penjagaan role/wilayah, dan test routing/form/AuthProvider.
+4. Foto profil privat tetap menunggu kontrak Storage; Supabase/RLS live belum diuji.
+
+### File dibuat atau diubah
+
+- `lib/app/navigation/role_navigation_shell.dart`
+- `lib/app/routing/app_router.dart`
+- `lib/app/routing/app_routes.dart`
+- `lib/app/screens/auth_form_validators.dart`
+- `lib/features/auth/presentation/providers/auth_provider.dart`
+- `lib/features/profile/presentation/providers/admin_profile_provider.dart`
+- `lib/features/profile/presentation/screens/admin_profile_edit_screen.dart`
+- `test/app/routing/app_router_test.dart`
+- `test/features/auth/auth_provider_test.dart`
+- `test/features/profile/admin_profile_test.dart`
+- `docs/ai-log/Sunia.md`
+
+### Verifikasi Mahasiswa
+
+Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
+
+## Task: T11 - Menghubungkan Peta Lokasi Admin
+
+- **Tanggal:** 2026-12-17
+- **ID Task:** T11 (integrasi route dan sumber data peta Admin)
+
+### Prompt asli
+
+```text
+selanjutnya update peta lokasi di admin
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Menghubungkan route Peta Admin ke Screen, Provider, dan Repository dengan wilayah dari profil Admin.
+2. Menambahkan sumber data Supabase yang memfilter laporan berdasarkan `region_id` serta memetakan nama lokasi dan koordinat.
+3. Menampilkan ringkasan titik laporan dan menegaskan bahwa peta dasar/tile belum aktif sampai provider dipilih.
+4. Menambah test parsing/pembatasan wilayah serta memastikan route menunggu profil; RLS live belum diuji dan helper T03 masih memakai `wilayah_tugas`.
+
+### File dibuat atau diubah
+
+- `lib/app/app.dart`
+- `lib/app/routing/app_router.dart`
+- `lib/features/map/data/report_map_repository.dart`
+- `lib/features/map/models/map_report_point.dart`
+- `lib/features/map/presentation/screens/report_map_screen.dart`
+- `test/app/routing/app_router_test.dart`
+- `test/features/map/report_map_provider_test.dart`
+- `test/features/map/report_map_screen_test.dart`
+- `docs/ai-log/Sunia.md`
+
+### Verifikasi Mahasiswa
+
+Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
+
 ## Task: T09 - Menghubungkan Detail Laporan Admin
 
 - **Tanggal:** 2026-12-17

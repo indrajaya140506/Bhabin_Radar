@@ -4,24 +4,14 @@ import 'package:provider/provider.dart';
 import '../../../../app/screens/auth_form_validators.dart';
 import '../../../auth/models/profile.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
-
-typedef AdminProfileSaveCallback =
-    Future<void> Function({required String fullName, required String phone});
-
-class AdminProfileSaveFailure implements Exception {
-  const AdminProfileSaveFailure(this.message);
-
-  final String message;
-}
+import '../providers/admin_profile_provider.dart';
 
 class AdminProfileEditScreen extends StatefulWidget {
   const AdminProfileEditScreen({
     super.key,
-    this.onSave,
     this.onRequestEmailChange,
   });
 
-  final AdminProfileSaveCallback? onSave;
   final VoidCallback? onRequestEmailChange;
 
   @override
@@ -33,9 +23,6 @@ class _AdminProfileEditScreenState extends State<AdminProfileEditScreen> {
   final _fullNameController = TextEditingController();
   final _phoneController = TextEditingController();
   bool _isInitialized = false;
-  bool _isSaving = false;
-  String? _errorMessage;
-  String? _successMessage;
 
   @override
   void initState() {
@@ -56,44 +43,20 @@ class _AdminProfileEditScreenState extends State<AdminProfileEditScreen> {
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate() || widget.onSave == null) {
+    if (!_formKey.currentState!.validate()) {
       return;
     }
 
-    setState(() {
-      _isSaving = true;
-      _errorMessage = null;
-      _successMessage = null;
-    });
-
-    try {
-      await widget.onSave!(
-        fullName: _fullNameController.text.trim(),
-        phone: _phoneController.text.trim(),
-      );
-      if (mounted) {
-        setState(() {
-          _successMessage = 'Profil berhasil disimpan.';
-        });
-      }
-    } on AdminProfileSaveFailure catch (failure) {
-      if (mounted) {
-        setState(() {
-          _errorMessage = failure.message;
-        });
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isSaving = false;
-        });
-      }
-    }
+    await context.read<AdminProfileProvider>().saveProfile(
+      fullName: _fullNameController.text,
+      phone: _phoneController.text,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
+    final profileProvider = context.watch<AdminProfileProvider>();
     final profile = authProvider.profile;
     if (authProvider.isLoading && profile == null) {
       return const Center(
@@ -153,8 +116,7 @@ class _AdminProfileEditScreenState extends State<AdminProfileEditScreen> {
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
                 decoration: const InputDecoration(labelText: 'Nomor telepon'),
-                validator: (value) =>
-                    AuthFormValidators.requiredText(value, 'Nomor telepon'),
+                validator: AuthFormValidators.phone,
               ),
               const SizedBox(height: 16),
               ListTile(
@@ -183,23 +145,15 @@ class _AdminProfileEditScreenState extends State<AdminProfileEditScreen> {
                 'Foto profil privat belum dapat diubah sampai kontrak akses '
                 'Storage disepakati.',
               ),
-              if (widget.onSave == null) ...[
-                const SizedBox(height: 12),
-                const Text(
-                  'Penyimpanan profil menunggu integrasi repository bersama T13.',
-                  key: ValueKey('admin-profile-save-blocked'),
-                  textAlign: TextAlign.center,
-                ),
-              ],
               const SizedBox(height: 20),
               FilledButton(
                 key: const ValueKey('admin-profile-save'),
-                onPressed: widget.onSave == null || _isSaving ? null : _save,
-                child: _isSaving
+                onPressed: profileProvider.isSaving ? null : _save,
+                child: profileProvider.isSaving
                     ? const CircularProgressIndicator()
                     : const Text('Simpan Profil'),
               ),
-              if (_errorMessage case final message?) ...[
+              if (profileProvider.errorMessage case final message?) ...[
                 const SizedBox(height: 12),
                 Text(
                   message,
@@ -207,7 +161,7 @@ class _AdminProfileEditScreenState extends State<AdminProfileEditScreen> {
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ],
-              if (_successMessage case final message?) ...[
+              if (profileProvider.successMessage case final message?) ...[
                 const SizedBox(height: 12),
                 Text(
                   message,
