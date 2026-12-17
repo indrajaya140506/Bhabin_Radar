@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
+import '../../core/services/image_picker_service.dart';
+import '../../core/services/location_service.dart';
+import '../../features/reports/data/report_submission_repository.dart';
+import '../../features/reports/presentation/providers/report_provider.dart';
+import '../../features/reports/presentation/screens/report_form_screen.dart';
 import '../navigation/role_navigation_shell.dart';
 import '../screens/change_email_screen.dart';
 import '../screens/change_password_screen.dart';
@@ -73,8 +79,14 @@ GoRouter createAppRouter(
           ),
           GoRoute(
             path: AppRoutes.userReports,
-            builder: (context, state) =>
-                const NavigationPlaceholderScreen(title: 'Laporan'),
+            builder: (context, state) => ChangeNotifierProvider<ReportProvider>(
+              create: (_) => ReportProvider(
+                repository: const BlockedReportSubmissionRepository(),
+                imagePickerService: ImagePickerService(),
+                locationService: LocationService(),
+              ),
+              child: const ReportFormScreen(),
+            ),
           ),
           GoRoute(
             path: AppRoutes.userHistory,

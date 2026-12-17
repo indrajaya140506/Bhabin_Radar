@@ -719,6 +719,90 @@ Setelah selesai, tampilkan daftar kelima file dan konfirmasi bahwa catatan Indra
 - [ ] Saya sudah memeriksa template dan pemetaan file anggota.
 - [ ] Catatan/temuan verifikasi saya: ______________________________________
 
+---
+
+### Task: T06
+
+- **Tanggal:** 2026-12-17
+- **ID Task:** T06
+
+### Prompt asli
+
+```text
+Lanjutkan implementasi T06 secara bertahap dengan ketentuan berikut.
+
+**1. Tetap kerjakan bagian frontend dan business logic:**
+- Report Form Screen.
+- Report Review Screen.
+- Model `report.dart` dan `report_update.dart` sesuai kontrak yang sudah tersedia.
+- Validator judul, kategori, kronologi, foto, dan GPS.
+- Report Provider dengan state Initial, Loading, Success, dan Error.
+- Integrasi service kamera dan GPS dari T07.
+- Unit test validator.
+- Provider test.
+- Widget test form dan review.
+
+**2. Untuk backend submission:**
+Jangan membuat asumsi atau workaround terhadap kontrak yang bertentangan.
+
+- Jangan mengubah migration T03.
+- Jangan mengubah RLS atau Storage policy.
+- Jangan membuat bucket baru.
+- Jangan mengarang format path foto.
+- Jangan membuat nomor laporan sendiri.
+- Jangan mengimplementasikan upload atau insert report sungguhan sebelum kontrak disepakati.
+
+Buat interface atau abstraksi repository jika memang diperlukan agar Provider dapat diuji menggunakan mock/fake repository.
+
+**3. Catat blocker secara resmi:**
+Dokumentasikan konflik `image_url` wajib dengan policy upload yang mengharuskan report sudah tersedia, keputusan banyak foto, format bucket/path, urutan upload, rollback upload parsial, serta mekanisme counter nomor laporan.
+
+Tandai integrasi backend T06 sebagai BLOCKED, bukan COMPLETED.
+
+**4. Jaga kompatibilitas:**
+Pastikan implementasi tidak merusak pekerjaan T02, T03, T04, T07, maupun T08–T13, terutama Report History dan Report Detail.
+
+**5. Testing dan dokumentasi:**
+Jalankan flutter analyze dan flutter test. Dokumentasikan seluruh hasil dan test yang belum dapat dijalankan.
+
+Jangan mengklaim T06 selesai sepenuhnya sebelum backend submission berhasil diintegrasikan dan diverifikasi.
+
+Mulai implementasi bagian yang tidak terblokir sekarang. Jangan menunggu konfirmasi kelompok untuk pekerjaan form, validasi, dan testing.
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Menambahkan model laporan sesuai kolom migration T03 yang tersedia dan repository abstraction yang secara eksplisit menolak submit selama kontrak backend belum disepakati.
+2. Membuat form/review User dengan validasi, pratinjau foto, penjelasan sebelum permission kamera/lokasi, serta integrasi service T07.
+3. Menghubungkan halaman form pada navigasi User dan menambahkan unit, Provider, widget, serta route test.
+4. Mendokumentasikan blocker; tidak mengubah migration, RLS, Storage policy, bucket, upload, atau insert backend.
+
+### File dibuat atau diubah
+
+- `docs/TASKS.md`
+- `docs/ai-log/Indra.md`
+- `lib/app/routing/app_router.dart`
+- `lib/features/reports/data/report_submission_repository.dart`
+- `lib/features/reports/models/report.dart`
+- `lib/features/reports/models/report_update.dart`
+- `lib/features/reports/presentation/providers/report_provider.dart`
+- `lib/features/reports/presentation/screens/report_form_screen.dart`
+- `lib/features/reports/presentation/screens/report_review_screen.dart`
+- `lib/features/reports/presentation/validators/report_form_validator.dart`
+- `test/app/routing/app_router_test.dart`
+- `test/features/reports/report_submission_test.dart`
+
+### Verifikasi AI
+
+- `dart format` pada file Dart yang diubah: selesai.
+- `flutter analyze`: lulus tanpa issue.
+- Test fokus T06 dan routing: 23 test lulus.
+- Full `flutter test --reporter json`: satu test di luar file T06 gagal, `UserDashboardScreen renders without overflow on compact Android viewports`, karena timeout/rendering exceptions dan assertion lebar trailing `ListTile`; test lainnya lulus. Integration test backend T06 tidak dijalankan karena backend submission masih BLOCKED.
+
+### Verifikasi Mahasiswa
+
+Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
+
 ## Template Catatan Aktivitas
 
 ### Task: [ID Task]

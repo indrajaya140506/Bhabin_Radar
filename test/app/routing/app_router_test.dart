@@ -89,6 +89,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('page-title-Riwayat')), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(of: navigationBar, matching: find.text('Laporan')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('report-form-screen')), findsOneWidget);
+      expect(find.byKey(const ValueKey('page-title-Laporan')), findsNothing);
     });
 
     testWidgets('Admin sees only Admin destinations', (tester) async {
