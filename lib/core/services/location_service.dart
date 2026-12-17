@@ -1,5 +1,5 @@
 import 'package:bhabin_radar/core/permissions/device_permission_service.dart';
-import 'package:flutter/services.dart';
+import 'package:geolocator/geolocator.dart';
 
 class Coordinates {
   const Coordinates({required this.latitude, required this.longitude});
@@ -54,29 +54,17 @@ abstract class LocationGateway {
   Future<Coordinates?> getCurrentCoordinates();
 }
 
-class MethodChannelLocationGateway implements LocationGateway {
-  MethodChannelLocationGateway({MethodChannel? channel})
-    : channel = channel ?? const MethodChannel('bhabin_radar/device_location');
-
-  final MethodChannel channel;
+class GeolocatorLocationGateway implements LocationGateway {
+  const GeolocatorLocationGateway();
 
   @override
   Future<GpsAvailability> checkGpsAvailability() async {
     try {
-      final result = await channel.invokeMethod<Object?>(
-        'checkGpsAvailability',
-      );
-      switch (result?.toString()) {
-        case 'available':
-          return GpsAvailability.available;
-        case 'serviceDisabled':
-          return GpsAvailability.serviceDisabled;
-        default:
-          return GpsAvailability.unavailable;
-      }
-    } on MissingPluginException {
-      return GpsAvailability.unavailable;
-    } on PlatformException {
+      final enabled = await Geolocator.isLocationServiceEnabled();
+      return enabled
+          ? GpsAvailability.available
+          : GpsAvailability.serviceDisabled;
+    } on Exception {
       return GpsAvailability.error;
     }
   }
@@ -84,28 +72,22 @@ class MethodChannelLocationGateway implements LocationGateway {
   @override
   Future<Coordinates?> getCurrentCoordinates() async {
     try {
-      final result = await channel.invokeMethod<Map<Object?, Object?>>(
-        'getLocation',
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+        ),
       );
-      if (result == null) {
-        return null;
-      }
-      final latitude = result['latitude'];
-      final longitude = result['longitude'];
-      if (latitude is! num || longitude is! num) {
-        return null;
-      }
       return Coordinates(
-        latitude: latitude.toDouble(),
-        longitude: longitude.toDouble(),
+        latitude: position.latitude,
+        longitude: position.longitude,
       );
-    } on MissingPluginException {
+    } on LocationServiceDisabledException {
+      throw const LocationServiceException('Location services are disabled.');
+    } on PermissionDeniedException {
+      throw const LocationServiceException('Location permission was denied.');
+    } on Exception {
       throw const LocationServiceException(
-        'Location handler is not available on this device.',
-      );
-    } on PlatformException catch (error) {
-      throw LocationServiceException(
-        error.message ?? 'The location could not be obtained.',
+        'The location could not be obtained.',
       );
     }
   }
@@ -115,7 +97,7 @@ class LocationService {
   LocationService({
     LocationGateway? gateway,
     DevicePermissionService? permissionService,
-  }) : gateway = gateway ?? MethodChannelLocationGateway(),
+  }) : gateway = gateway ?? const GeolocatorLocationGateway(),
        permissionService = permissionService ?? DevicePermissionService();
 
   final LocationGateway gateway;

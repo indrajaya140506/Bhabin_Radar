@@ -1,4 +1,4 @@
-import 'package:flutter/services.dart';
+import 'package:geolocator/geolocator.dart';
 
 enum DevicePermissionStatus {
   granted,
@@ -16,29 +16,23 @@ abstract class PermissionGateway {
   Future<DevicePermissionStatus> requestPermission(DevicePermissionType type);
 }
 
-class MethodChannelPermissionGateway implements PermissionGateway {
-  MethodChannelPermissionGateway({MethodChannel? channel})
-    : channel =
-          channel ?? const MethodChannel('bhabin_radar/device_permission');
-
-  final MethodChannel channel;
+class GeolocatorPermissionGateway implements PermissionGateway {
+  const GeolocatorPermissionGateway();
 
   @override
   Future<DevicePermissionStatus> checkPermission(
     DevicePermissionType type,
   ) async {
-    try {
-      final result = await channel.invokeMethod<Object?>('checkPermission', {
-        'permission': type.name,
-      });
-      return _parseStatus(result?.toString());
-    } on MissingPluginException {
-      throw PermissionServiceException(
-        'Permission handler is not available on this device.',
+    if (type != DevicePermissionType.location) {
+      throw const PermissionServiceException(
+        'Camera permission is handled by the image picker.',
       );
-    } on PlatformException catch (error) {
-      throw PermissionServiceException(
-        error.message ?? 'Permission could not be checked.',
+    }
+    try {
+      return _map(await Geolocator.checkPermission());
+    } on Exception {
+      throw const PermissionServiceException(
+        'Location permission could not be checked.',
       );
     }
   }
@@ -47,33 +41,30 @@ class MethodChannelPermissionGateway implements PermissionGateway {
   Future<DevicePermissionStatus> requestPermission(
     DevicePermissionType type,
   ) async {
-    try {
-      final result = await channel.invokeMethod<Object?>('requestPermission', {
-        'permission': type.name,
-      });
-      return _parseStatus(result?.toString());
-    } on MissingPluginException {
-      throw PermissionServiceException(
-        'Permission handler is not available on this device.',
+    if (type != DevicePermissionType.location) {
+      throw const PermissionServiceException(
+        'Camera permission is handled by the image picker.',
       );
-    } on PlatformException catch (error) {
-      throw PermissionServiceException(
-        error.message ?? 'Permission could not be requested.',
+    }
+    try {
+      return _map(await Geolocator.requestPermission());
+    } on Exception {
+      throw const PermissionServiceException(
+        'Location permission could not be requested.',
       );
     }
   }
 
-  DevicePermissionStatus _parseStatus(String? status) {
-    switch (status) {
-      case 'granted':
+  DevicePermissionStatus _map(LocationPermission permission) {
+    switch (permission) {
+      case LocationPermission.whileInUse:
+      case LocationPermission.always:
         return DevicePermissionStatus.granted;
-      case 'denied':
+      case LocationPermission.denied:
         return DevicePermissionStatus.denied;
-      case 'permanentlyDenied':
+      case LocationPermission.deniedForever:
         return DevicePermissionStatus.permanentlyDenied;
-      case 'restricted':
-        return DevicePermissionStatus.restricted;
-      default:
+      case LocationPermission.unableToDetermine:
         return DevicePermissionStatus.unknown;
     }
   }
@@ -81,7 +72,7 @@ class MethodChannelPermissionGateway implements PermissionGateway {
 
 class DevicePermissionService {
   DevicePermissionService({PermissionGateway? gateway})
-    : gateway = gateway ?? MethodChannelPermissionGateway();
+    : gateway = gateway ?? const GeolocatorPermissionGateway();
 
   final PermissionGateway gateway;
 

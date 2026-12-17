@@ -179,8 +179,20 @@ class ReportProvider extends ChangeNotifier {
   }
 
   String _localizePhotoError(String? message) {
-    if (message == null || message.contains('not available')) {
+    if (message == null || message.contains('photo_selection_failed')) {
       return 'Kamera atau galeri tidak tersedia di perangkat ini.';
+    }
+    if (message.contains('camera_access_denied')) {
+      return 'Izin kamera ditolak. Aktifkan izin kamera di pengaturan perangkat.';
+    }
+    if (message.contains('photo_access_denied')) {
+      return 'Izin galeri ditolak. Aktifkan izin foto di pengaturan perangkat.';
+    }
+    if (message.contains('no_cameras_available')) {
+      return 'Kamera tidak tersedia di perangkat ini.';
+    }
+    if (message.contains('invalid_image')) {
+      return 'Foto yang dipilih tidak valid. Pilih foto JPG, JPEG, atau PNG.';
     }
     if (message.contains('5 MB')) {
       return 'Ukuran setiap foto maksimal 5 MB.';
