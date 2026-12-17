@@ -11,6 +11,7 @@ import '../features/map/data/report_map_repository.dart';
 import '../features/notifications/data/notification_repository.dart';
 import '../features/profile/data/profile_repository.dart';
 import '../features/reports/data/admin_report_repository.dart';
+import '../features/reports/data/report_follow_up_repository.dart';
 import '../features/reports/data/user_report_repository.dart';
 import 'routing/app_router.dart';
 import 'routing/app_routes.dart';
@@ -27,6 +28,7 @@ class BhabinRadarApp extends StatefulWidget {
       notificationRepository = null,
       profileRepository = null,
       adminReportRepository = null,
+      reportFollowUpRepository = null,
       reportMapRepository = null,
       _isTesting = false;
 
@@ -41,6 +43,7 @@ class BhabinRadarApp extends StatefulWidget {
     this.notificationRepository,
     this.profileRepository,
     this.adminReportRepository,
+    this.reportFollowUpRepository,
     this.reportMapRepository,
   }) : _isTesting = true;
 
@@ -52,6 +55,7 @@ class BhabinRadarApp extends StatefulWidget {
   final NotificationRepository? notificationRepository;
   final ProfileRepository? profileRepository;
   final AdminReportRepository? adminReportRepository;
+  final ReportFollowUpRepository? reportFollowUpRepository;
   final ReportMapRepository? reportMapRepository;
   final bool _isTesting;
 
@@ -78,6 +82,7 @@ class _BhabinRadarAppState extends State<BhabinRadarApp> {
     notificationRepository: widget.notificationRepository,
     profileRepository: widget.profileRepository,
     adminReportRepository: widget.adminReportRepository,
+    reportFollowUpRepository: widget.reportFollowUpRepository,
     reportMapRepository: widget.reportMapRepository,
   );
 

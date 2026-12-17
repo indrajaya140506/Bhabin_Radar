@@ -18,6 +18,7 @@ import 'package:bhabin_radar/features/notifications/data/notification_repository
 import 'package:bhabin_radar/features/notifications/models/app_notification.dart';
 import 'package:bhabin_radar/features/profile/data/profile_repository.dart';
 import 'package:bhabin_radar/features/reports/data/admin_report_repository.dart';
+import 'package:bhabin_radar/features/reports/data/report_follow_up_repository.dart';
 import 'package:bhabin_radar/features/reports/data/user_report_repository.dart';
 import '../../features/dashboards/fake_dashboard_repository.dart';
 import '../../support/fake_auth_repository.dart';
@@ -75,6 +76,15 @@ class _RouterUserReportRepository implements UserReportRepository {
 
   @override
   Future<String?> createSignedMediaUrl(String storagePath) async => null;
+}
+
+class _RouterReportFollowUpRepository implements ReportFollowUpRepository {
+  @override
+  Future<void> saveFollowUp({
+    required String reportId,
+    required String status,
+    required String? notes,
+  }) async {}
 }
 
 class _RouterProfileRepository implements ProfileRepository {
@@ -493,7 +503,7 @@ void main() {
         find.textContaining('Buleleng • -8.11200, 115.08900'),
         findsOneWidget,
       );
-      expect(find.textContaining('Peta dasar belum aktif'), findsOneWidget);
+      expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
     });
 
     testWidgets('Admin map waits for the restored profile before loading', (
@@ -890,6 +900,16 @@ void main() {
       );
       expect(find.text('Pelapor Contoh'), findsOneWidget);
       expect(find.text('Buleleng'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('admin-report-follow-up')),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.tap(find.byKey(const ValueKey('admin-report-follow-up')));
+      await tester.pumpAndSettle();
+      expect(find.text('Tindak Lanjut Laporan'), findsOneWidget);
+      expect(find.byKey(const ValueKey('follow-up-status')), findsOneWidget);
     });
 
     testWidgets('session changes refresh the protected route', (tester) async {
@@ -991,6 +1011,7 @@ Future<void> _pumpApp(
   ProfileRepository? profileRepository,
   AuthRepository? authRepository,
   AdminReportRepository? adminReportRepository,
+  ReportFollowUpRepository? reportFollowUpRepository,
   ReportMapRepository? reportMapRepository,
   NotificationRepository? notificationRepository,
 }) async {
@@ -1005,6 +1026,8 @@ Future<void> _pumpApp(
           notificationRepository ?? _RouterNotificationRepository(),
       profileRepository: profileRepository ?? _RouterProfileRepository(),
       adminReportRepository: adminReportRepository,
+      reportFollowUpRepository:
+          reportFollowUpRepository ?? _RouterReportFollowUpRepository(),
       reportMapRepository: reportMapRepository,
     ),
   );

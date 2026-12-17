@@ -222,10 +222,10 @@ class _StatusBadge extends StatelessWidget {
     final (bgColor, fgColor) = switch (status) {
       'Selesai' => (Colors.green.shade100, Colors.green.shade900),
       'Ditolak' => (scheme.errorContainer, scheme.onErrorContainer),
-      'Diverifikasi' ||
-      'Sedang Diproses' ||
-      'Dalam Penanganan' ||
-      'Diproses' => (scheme.primaryContainer, scheme.onPrimaryContainer),
+      'Sedang Diproses' || 'Dalam Penanganan' => (
+        scheme.primaryContainer,
+        scheme.onPrimaryContainer,
+      ),
       _ => (scheme.surfaceContainerHighest, scheme.onSurfaceVariant),
     };
     return Container(

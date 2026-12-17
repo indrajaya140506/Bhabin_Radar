@@ -186,15 +186,15 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                     color: theme.colorScheme.secondary,
                   ),
                   (
-                    label: 'Diverifikasi',
-                    count: summary.verifiedCount,
-                    key: const ValueKey('user-metric-verified'),
+                    label: 'Sedang Diproses',
+                    count: summary.beingProcessedCount,
+                    key: const ValueKey('user-metric-being-processed'),
                     color: theme.colorScheme.primary,
                   ),
                   (
-                    label: 'Diproses',
-                    count: summary.inProgressCount,
-                    key: const ValueKey('user-metric-in-progress'),
+                    label: 'Dalam Penanganan',
+                    count: summary.beingHandledCount,
+                    key: const ValueKey('user-metric-being-handled'),
                     color: theme.colorScheme.tertiary,
                   ),
                   (

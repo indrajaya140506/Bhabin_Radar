@@ -1,11 +1,9 @@
 import 'package:flutter/foundation.dart';
 
-/// Report statuses defined in PRD section 6, with compatibility mapping for
-/// legacy labels used in the initial T03 SQL constraint.
 enum DashboardReportStatus {
   menungguVerifikasi('Menunggu Verifikasi'),
-  diverifikasi('Diverifikasi'),
-  diproses('Diproses'),
+  sedangDiproses('Sedang Diproses'),
+  dalamPenanganan('Dalam Penanganan'),
   selesai('Selesai'),
   ditolak('Ditolak');
 
@@ -16,10 +14,8 @@ enum DashboardReportStatus {
   static DashboardReportStatus fromRaw(String raw) {
     return switch (raw.trim()) {
       'Menunggu Verifikasi' => DashboardReportStatus.menungguVerifikasi,
-      'Diverifikasi' => DashboardReportStatus.diverifikasi,
-      'Diproses' ||
-      'Sedang Diproses' ||
-      'Dalam Penanganan' => DashboardReportStatus.diproses,
+      'Sedang Diproses' => DashboardReportStatus.sedangDiproses,
+      'Dalam Penanganan' => DashboardReportStatus.dalamPenanganan,
       'Selesai' => DashboardReportStatus.selesai,
       'Ditolak' => DashboardReportStatus.ditolak,
       _ => throw FormatException('Status laporan tidak dikenal: $raw'),
@@ -117,8 +113,8 @@ class UserDashboardSummary {
     required this.fullName,
     required this.totalReports,
     required this.pendingCount,
-    required this.verifiedCount,
-    required this.inProgressCount,
+    required this.beingProcessedCount,
+    required this.beingHandledCount,
     required this.completedCount,
     required this.rejectedCount,
     required this.recentReports,
@@ -128,8 +124,8 @@ class UserDashboardSummary {
   final String fullName;
   final int totalReports;
   final int pendingCount;
-  final int verifiedCount;
-  final int inProgressCount;
+  final int beingProcessedCount;
+  final int beingHandledCount;
   final int completedCount;
   final int rejectedCount;
   final List<DashboardReportItem> recentReports;
@@ -149,8 +145,8 @@ class UserDashboardSummary {
           ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
     var pendingCount = 0;
-    var verifiedCount = 0;
-    var inProgressCount = 0;
+    var beingProcessedCount = 0;
+    var beingHandledCount = 0;
     var completedCount = 0;
     var rejectedCount = 0;
 
@@ -158,10 +154,10 @@ class UserDashboardSummary {
       switch (report.status) {
         case DashboardReportStatus.menungguVerifikasi:
           pendingCount++;
-        case DashboardReportStatus.diverifikasi:
-          verifiedCount++;
-        case DashboardReportStatus.diproses:
-          inProgressCount++;
+        case DashboardReportStatus.sedangDiproses:
+          beingProcessedCount++;
+        case DashboardReportStatus.dalamPenanganan:
+          beingHandledCount++;
         case DashboardReportStatus.selesai:
           completedCount++;
         case DashboardReportStatus.ditolak:
@@ -174,8 +170,8 @@ class UserDashboardSummary {
       fullName: fullName.trim().isEmpty ? 'Warga' : fullName.trim(),
       totalReports: ownedReports.length,
       pendingCount: pendingCount,
-      verifiedCount: verifiedCount,
-      inProgressCount: inProgressCount,
+      beingProcessedCount: beingProcessedCount,
+      beingHandledCount: beingHandledCount,
       completedCount: completedCount,
       rejectedCount: rejectedCount,
       recentReports: List<DashboardReportItem>.unmodifiable(
@@ -239,8 +235,8 @@ class AdminDashboardSummary {
       switch (report.status) {
         case DashboardReportStatus.menungguVerifikasi:
           newReportsCount++;
-        case DashboardReportStatus.diverifikasi:
-        case DashboardReportStatus.diproses:
+        case DashboardReportStatus.sedangDiproses:
+        case DashboardReportStatus.dalamPenanganan:
           inProgressCount++;
         case DashboardReportStatus.selesai:
           completedCount++;

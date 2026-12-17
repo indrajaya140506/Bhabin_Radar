@@ -7,26 +7,18 @@ import 'package:bhabin_radar/features/dashboards/models/dashboard_summary.dart';
 
 void main() {
   group('DashboardReportStatus', () {
-    test('parses PRD statuses and legacy T03 SQL constraint labels', () {
+    test('parses statuses from the active database constraint', () {
       expect(
         DashboardReportStatus.fromRaw('Menunggu Verifikasi'),
         DashboardReportStatus.menungguVerifikasi,
       );
       expect(
-        DashboardReportStatus.fromRaw('Diverifikasi'),
-        DashboardReportStatus.diverifikasi,
-      );
-      expect(
-        DashboardReportStatus.fromRaw('Diproses'),
-        DashboardReportStatus.diproses,
-      );
-      expect(
         DashboardReportStatus.fromRaw('Sedang Diproses'),
-        DashboardReportStatus.diproses,
+        DashboardReportStatus.sedangDiproses,
       );
       expect(
         DashboardReportStatus.fromRaw('Dalam Penanganan'),
-        DashboardReportStatus.diproses,
+        DashboardReportStatus.dalamPenanganan,
       );
       expect(
         DashboardReportStatus.fromRaw('Selesai'),
@@ -41,6 +33,14 @@ void main() {
     test('throws FormatException on unknown status', () {
       expect(
         () => DashboardReportStatus.fromRaw('Tidak Sah'),
+        throwsFormatException,
+      );
+      expect(
+        () => DashboardReportStatus.fromRaw('Diverifikasi'),
+        throwsFormatException,
+      );
+      expect(
+        () => DashboardReportStatus.fromRaw('Diproses'),
         throwsFormatException,
       );
     });
@@ -63,7 +63,7 @@ void main() {
         reportNumber: 'BR-20261216-0002',
         title: 'Laporan User B wilayah 510801',
         category: 'Kecelakaan',
-        status: DashboardReportStatus.diproses,
+        status: DashboardReportStatus.dalamPenanganan,
         createdAt: DateTime.utc(2026, 12, 16, 2),
         reporterId: 'user-b',
         regionId: '510801',
@@ -90,7 +90,8 @@ void main() {
       expect(summary.totalReports, 2);
       expect(summary.pendingCount, 1);
       expect(summary.completedCount, 1);
-      expect(summary.inProgressCount, 0);
+      expect(summary.beingProcessedCount, 0);
+      expect(summary.beingHandledCount, 0);
       expect(
         summary.recentReports.every((item) => item.reporterId == 'user-a'),
         isTrue,

@@ -51,7 +51,7 @@ void main() {
       reportNumber: 'BR-20261216-0002',
       title: 'Laporan Orang Lain',
       category: 'Pencurian',
-      status: DashboardReportStatus.diproses,
+      status: DashboardReportStatus.dalamPenanganan,
       createdAt: DateTime.utc(2026, 12, 16, 3),
       reporterId: 'user-2',
       regionId: '510806',

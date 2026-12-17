@@ -235,8 +235,8 @@ class DashboardReportTile extends StatelessWidget {
     return switch (status) {
       DashboardReportStatus.menungguVerifikasi =>
         colorScheme.secondaryContainer,
-      DashboardReportStatus.diverifikasi => colorScheme.primaryContainer,
-      DashboardReportStatus.diproses => colorScheme.tertiaryContainer,
+      DashboardReportStatus.sedangDiproses => colorScheme.primaryContainer,
+      DashboardReportStatus.dalamPenanganan => colorScheme.tertiaryContainer,
       DashboardReportStatus.selesai => colorScheme.primaryContainer,
       DashboardReportStatus.ditolak => colorScheme.errorContainer,
     };

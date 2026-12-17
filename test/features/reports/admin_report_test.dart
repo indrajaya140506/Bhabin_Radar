@@ -72,6 +72,25 @@ void main() {
         expect(provider.isListLoading, isFalse);
       },
     );
+
+    test('exposes private photo authorization failures', () async {
+      final provider = AdminReportProvider(
+        repository: FakeAdminReportRepository(
+          reports: [_report],
+          photoFailure: const AdminReportFailure(
+            'Akses Storage ditolak. Periksa kebijakan media privat.',
+          ),
+        ),
+      );
+
+      await provider.loadReport(_report.id);
+
+      expect(provider.reportPhotos, isEmpty);
+      expect(
+        provider.photoErrorMessage,
+        'Akses Storage ditolak. Periksa kebijakan media privat.',
+      );
+    });
   });
 
   group('Admin report screens', () {
@@ -134,13 +153,20 @@ void main() {
     });
 
     testWidgets(
-      'detail renders location and leaves follow-up disabled until integrated',
+      'detail renders location, empty photo state, and follow-up action',
       (tester) async {
+        String? openedReportId;
         final provider = AdminReportProvider(
           repository: FakeAdminReportRepository(reports: [_report]),
         );
         await tester.pumpWidget(
-          _app(provider, const AdminReportDetailScreen(reportId: 'report-1')),
+          _app(
+            provider,
+            AdminReportDetailScreen(
+              reportId: 'report-1',
+              onOpenFollowUp: (reportId) => openedReportId = reportId,
+            ),
+          ),
         );
         await tester.pumpAndSettle();
 
@@ -160,28 +186,25 @@ void main() {
         expect(find.text('1.234, -8.456'), findsOneWidget);
         expect(find.text('Denpasar'), findsOneWidget);
         await tester.scrollUntilVisible(
-          find.byKey(const ValueKey('admin-report-photo-blocked')),
+          find.byKey(const ValueKey('admin-report-photos-empty')),
           300,
           scrollable: find.byType(Scrollable).last,
         );
         expect(
-          find.byKey(const ValueKey('admin-report-photo-blocked')),
+          find.byKey(const ValueKey('admin-report-photos-empty')),
           findsOneWidget,
         );
         await tester.scrollUntilVisible(
-          find.text('Navigasi tersedia setelah integrasi task T10.'),
+          find.byKey(const ValueKey('admin-report-follow-up')),
           300,
           scrollable: find.byType(Scrollable).last,
-        );
-        expect(find.text('Pelapor Contoh'), findsOneWidget);
-        expect(
-          find.text('Navigasi tersedia setelah integrasi task T10.'),
-          findsOneWidget,
         );
         final followUpButton = tester.widget<FilledButton>(
           find.byKey(const ValueKey('admin-report-follow-up')),
         );
-        expect(followUpButton.onPressed, isNull);
+        expect(followUpButton.onPressed, isNotNull);
+        await tester.tap(find.byKey(const ValueKey('admin-report-follow-up')));
+        expect(openedReportId, 'report-1');
       },
     );
   });

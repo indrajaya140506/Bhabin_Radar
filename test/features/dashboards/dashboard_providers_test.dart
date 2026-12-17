@@ -46,7 +46,7 @@ void main() {
       reportNumber: 'BR-20261216-0002',
       title: 'Pencurian Sepeda',
       category: 'Pencurian',
-      status: DashboardReportStatus.diverifikasi,
+      status: DashboardReportStatus.sedangDiproses,
       createdAt: DateTime.utc(2026, 12, 16, 2),
       reporterId: 'user-1',
       regionId: '510806',
@@ -95,7 +95,7 @@ void main() {
       expect(provider.summary?.fullName, 'Budi Santoso');
       expect(provider.summary?.totalReports, 2);
       expect(provider.summary?.pendingCount, 1);
-      expect(provider.summary?.verifiedCount, 1);
+      expect(provider.summary?.beingProcessedCount, 1);
     });
 
     test('sets empty state when user has no reports', () async {

@@ -169,7 +169,7 @@ void main() {
           id: 'update-id',
           reportId: report.id,
           adminId: 'admin-id',
-          status: 'Diverifikasi',
+          status: 'Sedang Diproses',
           notes: 'Laporan telah diperiksa.',
           evidenceUrl: null,
           createdAt: report.createdAt,

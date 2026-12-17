@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -27,13 +29,16 @@ import '../../features/profile/presentation/screens/admin_profile_screen.dart';
 import '../../features/profile/presentation/providers/user_profile_provider.dart';
 import '../../features/profile/presentation/screens/user_profile_screen.dart';
 import '../../features/reports/data/admin_report_repository.dart';
+import '../../features/reports/data/report_follow_up_repository.dart';
 import '../../features/reports/data/report_submission_repository.dart';
 import '../../features/reports/data/user_report_repository.dart';
 import '../../features/reports/presentation/providers/admin_report_provider.dart';
+import '../../features/reports/presentation/providers/report_follow_up_provider.dart';
 import '../../features/reports/presentation/providers/report_provider.dart';
 import '../../features/reports/presentation/providers/user_report_provider.dart';
 import '../../features/reports/presentation/screens/admin_report_detail_screen.dart';
 import '../../features/reports/presentation/screens/admin_report_list_screen.dart';
+import '../../features/reports/presentation/screens/report_follow_up_screen.dart';
 import '../../features/reports/presentation/screens/report_form_screen.dart';
 import '../../features/reports/presentation/screens/report_history_screen.dart';
 import '../navigation/role_navigation_shell.dart';
@@ -52,6 +57,7 @@ GoRouter createAppRouter(
   NotificationRepository? notificationRepository,
   ProfileRepository? profileRepository,
   AdminReportRepository? adminReportRepository,
+  ReportFollowUpRepository? reportFollowUpRepository,
   ReportMapRepository? reportMapRepository,
   ReportSubmissionRepository? reportSubmissionRepository,
 }) {
@@ -177,9 +183,7 @@ GoRouter createAppRouter(
                         profileRepository ??
                         SupabaseProfileRepository(Supabase.instance.client),
                   ),
-                  child: UserProfileScreen(
-                    onSignOut: () => _signOut(context),
-                  ),
+                  child: UserProfileScreen(onSignOut: () => _signOut(context)),
                 ),
           ),
         ],
@@ -233,6 +237,22 @@ GoRouter createAppRouter(
                                   value: provider,
                                   child: AdminReportDetailScreen(
                                     reportId: reportId,
+                                    onOpenFollowUp: (selectedReportId) {
+                                      final report = provider.selectedReport;
+                                      if (report == null) {
+                                        return;
+                                      }
+                                      unawaited(
+                                        _openReportFollowUp(
+                                          context: reportContext,
+                                          provider: provider,
+                                          repository: reportFollowUpRepository,
+                                          reportId: selectedReportId,
+                                          reportNumber: report.reportNumber,
+                                          currentStatus: report.status,
+                                        ),
+                                      );
+                                    },
                                   ),
                                 ),
                           ),
@@ -286,9 +306,7 @@ GoRouter createAppRouter(
                       onProfileUpdated: authProvider.applyProfileUpdate,
                     ),
                     child: Scaffold(
-                      appBar: AppBar(
-                        title: const Text('Edit Profil Admin'),
-                      ),
+                      appBar: AppBar(title: const Text('Edit Profil Admin')),
                       body: AdminProfileEditScreen(
                         onRequestEmailChange: () {
                           context.push(AppRoutes.changeEmail);
@@ -300,8 +318,7 @@ GoRouter createAppRouter(
               ),
               GoRoute(
                 path: 'change-password',
-                builder: (context, state) =>
-                    const AdminChangePasswordScreen(),
+                builder: (context, state) => const AdminChangePasswordScreen(),
               ),
             ],
           ),
@@ -311,6 +328,35 @@ GoRouter createAppRouter(
     errorBuilder: (context, state) =>
         const Scaffold(body: Center(child: Text('Halaman tidak ditemukan'))),
   );
+}
+
+Future<void> _openReportFollowUp({
+  required BuildContext context,
+  required AdminReportProvider provider,
+  required ReportFollowUpRepository? repository,
+  required String reportId,
+  required String reportNumber,
+  required String currentStatus,
+}) async {
+  final saved = await Navigator.of(context).push<bool>(
+    MaterialPageRoute(
+      builder: (_) => ChangeNotifierProvider<ReportFollowUpProvider>(
+        create: (_) => ReportFollowUpProvider(
+          repository:
+              repository ??
+              SupabaseReportFollowUpRepository(Supabase.instance.client),
+        ),
+        child: ReportFollowUpScreen(
+          reportId: reportId,
+          reportNumber: reportNumber,
+          currentStatus: currentStatus,
+        ),
+      ),
+    ),
+  );
+  if (saved == true) {
+    await Future.wait([provider.loadReport(reportId), provider.loadReports()]);
+  }
 }
 
 class _AdminReportMapRoute extends StatelessWidget {

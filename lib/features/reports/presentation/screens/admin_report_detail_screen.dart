@@ -87,11 +87,66 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Foto privat belum ditampilkan karena kontrak otorisasi '
-                  'media dan signed URL belum ditetapkan.',
-                  key: ValueKey('admin-report-photo-blocked'),
-                ),
+                if (provider.isLoadingPhotos)
+                  const Center(
+                    child: CircularProgressIndicator(
+                      key: ValueKey('admin-report-photos-loading'),
+                    ),
+                  )
+                else if (provider.photoErrorMessage case final message?)
+                  Text(
+                    message,
+                    key: const ValueKey('admin-report-photos-error'),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  )
+                else if (provider.reportPhotos.isEmpty)
+                  const Text(
+                    'Foto laporan tidak tersedia.',
+                    key: ValueKey('admin-report-photos-empty'),
+                  )
+                else
+                  for (final photo in provider.reportPhotos) ...[
+                    if (photo.displayOrder > 1) const SizedBox(height: 12),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.network(
+                        photo.signedUrl,
+                        key: ValueKey('admin-report-photo-${photo.id}'),
+                        height: 220,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        loadingBuilder: (context, child, progress) {
+                          if (progress == null) {
+                            return child;
+                          }
+                          final expectedBytes = progress.expectedTotalBytes;
+                          return SizedBox(
+                            height: 220,
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                value: expectedBytes == null
+                                    ? null
+                                    : progress.cumulativeBytesLoaded /
+                                          expectedBytes,
+                              ),
+                            ),
+                          );
+                        },
+                        errorBuilder: (context, error, stackTrace) {
+                          debugPrint(
+                            '[AdminReportPhotos] Image.network failed; '
+                            'signed URL may have expired or been denied.',
+                          );
+                          return const Text(
+                            'Foto tidak dapat ditampilkan. Muat ulang detail laporan.',
+                            key: ValueKey('admin-report-photo-render-error'),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
               ],
             ),
           ),
@@ -105,14 +160,41 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
           icon: const Icon(Icons.add_comment_outlined),
           label: const Text('Tindak lanjut'),
         ),
-        if (widget.onOpenFollowUp == null)
-          const Padding(
-            padding: EdgeInsets.only(top: 8),
-            child: Text(
-              'Navigasi tersedia setelah integrasi task T10.',
-              textAlign: TextAlign.center,
+        const SizedBox(height: 20),
+        Text(
+          'Riwayat tindak lanjut',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 8),
+        if (provider.isLoadingUpdates)
+          const Center(
+            child: CircularProgressIndicator(
+              key: ValueKey('admin-report-updates-loading'),
             ),
-          ),
+          )
+        else if (provider.updatesErrorMessage case final message?)
+          Text(
+            message,
+            key: const ValueKey('admin-report-updates-error'),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          )
+        else if (provider.reportUpdates.isEmpty)
+          const Text(
+            'Belum ada catatan tindak lanjut.',
+            key: ValueKey('admin-report-updates-empty'),
+          )
+        else
+          for (final update in provider.reportUpdates)
+            Card(
+              key: ValueKey('admin-report-update-${update.id}'),
+              child: ListTile(
+                title: Text(update.status),
+                subtitle: Text(
+                  '${update.notes?.trim().isNotEmpty == true ? '${update.notes}\n' : ''}'
+                  '${_formatDate(update.createdAt)}',
+                ),
+              ),
+            ),
       ],
     );
   }

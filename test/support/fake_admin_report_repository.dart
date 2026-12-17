@@ -1,13 +1,24 @@
 import 'package:bhabin_radar/features/reports/data/admin_report_repository.dart';
+import 'package:bhabin_radar/features/reports/models/report_update.dart';
 
 class FakeAdminReportRepository implements AdminReportRepository {
   FakeAdminReportRepository({
     List<AdminReportView> reports = const [],
+    List<AdminReportPhoto> reportPhotos = const [],
+    List<ReportUpdate> reportUpdates = const [],
     this.failure,
-  }) : _reports = reports;
+    this.photoFailure,
+    this.updatesFailure,
+  }) : _reports = reports,
+       _reportPhotos = reportPhotos,
+       _reportUpdates = reportUpdates;
 
   final List<AdminReportView> _reports;
+  final List<AdminReportPhoto> _reportPhotos;
+  final List<ReportUpdate> _reportUpdates;
   final AdminReportFailure? failure;
+  final AdminReportFailure? photoFailure;
+  final AdminReportFailure? updatesFailure;
 
   @override
   Future<List<AdminReportView>> fetchReports() async {
@@ -28,5 +39,23 @@ class FakeAdminReportRepository implements AdminReportRepository {
         'Laporan tidak ditemukan atau tidak dapat diakses.',
       ),
     );
+  }
+
+  @override
+  Future<List<AdminReportPhoto>> fetchSignedReportPhotos(
+    String reportId,
+  ) async {
+    if (photoFailure case final value?) {
+      throw value;
+    }
+    return _reportPhotos;
+  }
+
+  @override
+  Future<List<ReportUpdate>> fetchReportUpdates(String reportId) async {
+    if (updatesFailure case final value?) {
+      throw value;
+    }
+    return _reportUpdates;
   }
 }

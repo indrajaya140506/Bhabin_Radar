@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../models/report_update.dart';
+
 /// T09 read-only projection; map it from the shared T06 model when available.
 class AdminReportView {
   const AdminReportView({
@@ -89,6 +91,35 @@ class AdminReportView {
   }
 }
 
+class AdminReportPhoto {
+  const AdminReportPhoto({
+    required this.id,
+    required this.displayOrder,
+    required this.signedUrl,
+  });
+
+  final String id;
+  final int displayOrder;
+  final String signedUrl;
+
+  factory AdminReportPhoto.fromJson(
+    Map<String, dynamic> json, {
+    required String signedUrl,
+  }) {
+    final id = json['id'];
+    final displayOrder = json['display_order'];
+    if (id is! String || id.isEmpty || displayOrder is! int) {
+      throw const FormatException('Invalid report photo metadata');
+    }
+
+    return AdminReportPhoto(
+      id: id,
+      displayOrder: displayOrder,
+      signedUrl: signedUrl,
+    );
+  }
+}
+
 class AdminReportFailure implements Exception {
   const AdminReportFailure(this.message);
 
@@ -102,6 +133,10 @@ abstract interface class AdminReportRepository {
   Future<List<AdminReportView>> fetchReports();
 
   Future<AdminReportView> fetchReport(String reportId);
+
+  Future<List<AdminReportPhoto>> fetchSignedReportPhotos(String reportId);
+
+  Future<List<ReportUpdate>> fetchReportUpdates(String reportId);
 }
 
 class SupabaseAdminReportRepository implements AdminReportRepository {
@@ -113,6 +148,8 @@ class SupabaseAdminReportRepository implements AdminReportRepository {
       'id, report_number, reporter_id, title, category, description, '
       'latitude, longitude, location_name, region_id, status, created_at, '
       'reporter:profiles!reports_reporter_id_fkey(full_name)';
+  static const _privateBucket = 'bhabin-private-media';
+  static const _signedUrlExpirySeconds = 180;
 
   @override
   Future<List<AdminReportView>> fetchReports() {
@@ -150,14 +187,65 @@ class SupabaseAdminReportRepository implements AdminReportRepository {
     });
   }
 
+  @override
+  Future<List<AdminReportPhoto>> fetchSignedReportPhotos(String reportId) {
+    return _execute(() async {
+      final rows = await _client
+          .from('report_photos')
+          .select('id, storage_path, display_order')
+          .eq('report_id', reportId)
+          .order('display_order');
+
+      final photos = <AdminReportPhoto>[];
+      for (final row in rows) {
+        final json = Map<String, dynamic>.from(row);
+        final storagePath = _requiredString(json, 'storage_path');
+        final signedUrl = await _client.storage
+            .from(_privateBucket)
+            .createSignedUrl(storagePath, _signedUrlExpirySeconds);
+        photos.add(AdminReportPhoto.fromJson(json, signedUrl: signedUrl));
+      }
+      return photos;
+    });
+  }
+
+  @override
+  Future<List<ReportUpdate>> fetchReportUpdates(String reportId) {
+    return _execute(() async {
+      final rows = await _client
+          .from('report_updates')
+          .select(
+            'id, report_id, admin_id, status, notes, evidence_url, created_at',
+          )
+          .eq('report_id', reportId)
+          .order('created_at');
+      return rows
+          .map((row) => ReportUpdate.fromJson(Map<String, dynamic>.from(row)))
+          .toList(growable: false);
+    });
+  }
+
   Future<T> _execute<T>(Future<T> Function() operation) async {
     try {
       return await operation();
     } on AdminReportFailure {
       rethrow;
-    } on PostgrestException {
+    } on PostgrestException catch (error) {
+      debugPrint('[AdminReport] PostgREST error code=${error.code}');
+      if (error.code == '42501') {
+        throw const AdminReportFailure(
+          'Akses laporan atau foto ditolak oleh kebijakan RLS.',
+        );
+      }
       throw const AdminReportFailure(
         'Data laporan tidak dapat dimuat. Periksa koneksi dan hak akses.',
+      );
+    } on StorageException catch (error) {
+      debugPrint('[AdminReport] Storage error status=${error.statusCode}');
+      throw AdminReportFailure(
+        error.statusCode == '403'
+            ? 'Akses foto laporan ditolak oleh Storage (403). Periksa kebijakan media privat.'
+            : 'Foto laporan tidak dapat diakses. Periksa koneksi dan hak akses Storage.',
       );
     } on SocketException {
       throw const AdminReportFailure(
@@ -166,5 +254,13 @@ class SupabaseAdminReportRepository implements AdminReportRepository {
     } on FormatException {
       throw const AdminReportFailure('Data laporan yang diterima tidak valid.');
     }
+  }
+
+  static String _requiredString(Map<String, dynamic> json, String key) {
+    final value = json[key];
+    if (value is! String || value.trim().isEmpty) {
+      throw FormatException('Missing or invalid report photo field: $key');
+    }
+    return value;
   }
 }
