@@ -179,6 +179,14 @@ Dependency di atas menunjukkan kebutuhan hasil sebelumnya, bukan kewajiban satu 
   - Admin hanya dapat membaca laporan pada wilayah tugas; detail menyediakan data yang diperlukan untuk pemeriksaan dan navigasi tindak lanjut.
   - Tidak ada aksi menghapus laporan/media; error akses atau jaringan tidak disamarkan.
 - **Test criteria:** Unit/widget test loading/empty/error dan detail; integration/security test fixture lintas wilayah memastikan Admin tidak dapat membaca laporan di luar wilayah termasuk lewat pemanggilan repository langsung.
+- **Status implementasi bertahap (2026-12-17):** Repository Supabase read-only, Provider, screen daftar/detail, dan test dengan fake repository tersedia. Perubahan ini belum menyelesaikan integrasi T09 sepenuhnya.
+- **Dependency dan blocker integrasi:**
+  - **T06:** Model laporan bersama belum tersedia pada branch saat T09 dikerjakan. T09 memakai projection baca khusus yang hanya memuat field presentasi; ganti pemetaan ke model T06 setelah tersedia tanpa mengubah file milik T06.
+  - **T02:** Jangan ubah routing milik Nanda. Integrasi mendatang perlu mendaftarkan daftar pada `/admin/reports` dan detail pada `/admin/reports/:reportId`, melindungi keduanya untuk role Admin, dan menyediakan callback ke tindak lanjut T10.
+  - **T03/DK-02, DK-04, DK-13:** Helper RLS laporan yang ada masih membandingkan `profiles.wilayah_tugas` dengan `reports.region_id`; policy/otorisasi wilayah final dan cakupan profil masih Deferred. Jangan menganggap filter client sebagai pengamanan atau menyatakan isolasi wilayah sudah tervalidasi. Uji integration/security lintas wilayah setelah policy disepakati.
+  - **T03/DK-04:** Detail storage privat, path, policy dan signed URL belum disepakati. Screen tidak membuka atau menampilkan foto privat sampai ada kontrak media yang disetujui.
+  - **T10:** Tombol tindak lanjut menerima callback integrasi dan tetap nonaktif jika route T10 belum tersedia.
+- **Kebutuhan integrasi:** T06 menyediakan model laporan bersama; T02 menghubungkan route/screen serta guard Admin; T03 menyelesaikan policy RLS/profile dan akses media privat; T10 menyediakan tujuan tindak lanjut. Jangan menandai T09 selesai sebelum integrasi dan pengujian backend/isolasi wilayah lulus.
 
 ### T10 - Membangun perubahan status dan tindak lanjut Admin
 
