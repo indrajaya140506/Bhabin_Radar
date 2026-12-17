@@ -32,6 +32,47 @@ Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau menc
 
 ---
 
+### Task: T07/T11
+
+- **Tanggal:** 2026-12-17
+- **ID Task:** T07/T11
+
+### Prompt asli
+
+```text
+Baca AGENTS.md terlebih dahulu.
+Lakukan tahap integrasi dependency untuk T07 dan T11 dengan aturan ketat:
+1. Tambahkan dependency image_picker, geolocator, flutter_map, dan latlong2 ke pubspec.yaml (gunakan versi terbaru yang kompatibel dengan Flutter SDK saat ini).
+2. Tambahkan izin dasar yang diperlukan di android/app/src/main/AndroidManifest.xml untuk kamera, galeri/media, dan lokasi sekali pakai (ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, CAMERA). Jangan tambahkan izin background location atau pelacakan real-time.
+3. Jangan ubah file logika Dart mana pun di tahap ini.
+4. Jalankan flutter pub get setelah mengubah pubspec.yaml dan pastikan tidak ada konflik versi.
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Menambahkan `image_picker ^1.2.4`, `geolocator ^14.2.0`, `flutter_map ^8.4.0`, dan `latlong2 ^0.10.1` pada pubspec untuk Flutter 3.50.3/Dart 3.14.3.
+2. Menambahkan izin kamera, media gambar, storage lama hingga API 32, lokasi fine/coarse pada manifest Android tanpa izin background location.
+3. Menjalankan `flutter pub get`; resolusi selesai tanpa konflik dan mengubah lock/generated plugin registrant yang diperlukan.
+4. Menjalankan analisis serta test T07/T11; analisis hanya memuat 35 info deprecation lama, dan 26 test terkait lulus.
+
+### File dibuat atau diubah
+
+- pubspec.yaml
+- pubspec.lock
+- android/app/src/main/AndroidManifest.xml
+- linux/flutter/generated_plugin_registrant.cc
+- linux/flutter/generated_plugins.cmake
+- macos/Flutter/GeneratedPluginRegistrant.swift
+- windows/flutter/generated_plugin_registrant.cc
+- windows/flutter/generated_plugins.cmake
+- docs/ai-log/Nanda.md
+
+### Verifikasi Mahasiswa
+
+Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
+
+---
+
 ### Task: T11
 
 - **Tanggal:** 2026-12-17
