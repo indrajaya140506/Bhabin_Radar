@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../auth/models/profile.dart';
@@ -86,6 +87,16 @@ class SupabaseDashboardRepository implements DashboardRepository {
           .eq('user_id', profile.id)
           .eq('is_read', false)
           .order('created_at', ascending: false);
+
+      debugPrint(
+        '[AdminDashboard] auth.uid=${_client.auth.currentUser?.id}, '
+        'profile.role=${profile.role.name}, '
+        'profile.regionId(UI)=$regionId, '
+        'filter=(reports.region_id=$regionId; '
+        'notifications.user_id=${profile.id}, is_read=false), '
+        'rawReports=${(reportRows as List).length}, '
+        'rawNotifications=${(notificationRows as List).length}',
+      );
 
       final reports = _parseReports(reportRows);
       final notifications = _parseNotifications(notificationRows);

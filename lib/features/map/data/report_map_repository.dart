@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/map_report_point.dart';
@@ -37,6 +38,10 @@ class SupabaseReportMapDataSource implements ReportMapDataSource {
           .select(_reportColumns)
           .eq('region_id', adminRegionId)
           .order('created_at', ascending: false);
+      debugPrint(
+        '[AdminMap] auth.uid=${_client.auth.currentUser?.id}, '
+        'filter=(reports.region_id=$adminRegionId), rawPoints=${rows.length}',
+      );
       return rows
           .map((row) => MapReportPoint.fromJson(Map<String, dynamic>.from(row)))
           .toList(growable: false);

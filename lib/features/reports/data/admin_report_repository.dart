@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// T09 read-only projection; map it from the shared T06 model when available.
@@ -120,6 +121,10 @@ class SupabaseAdminReportRepository implements AdminReportRepository {
           .from('reports')
           .select(_reportColumns)
           .order('created_at', ascending: false);
+      debugPrint(
+        '[AdminReportList] auth.uid=${_client.auth.currentUser?.id}, '
+        'filter=(none; relies on RLS), rawReports=${rows.length}',
+      );
       return rows
           .map(
             (row) => AdminReportView.fromJson(Map<String, dynamic>.from(row)),
