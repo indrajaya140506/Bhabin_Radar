@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -5,11 +7,13 @@ import 'package:provider/provider.dart';
 import 'package:bhabin_radar/app/app.dart';
 import 'package:bhabin_radar/app/routing/app_routes.dart';
 import 'package:bhabin_radar/app/routing/session_provider.dart';
+import 'package:bhabin_radar/features/auth/models/profile.dart';
 import 'package:bhabin_radar/features/auth/presentation/providers/auth_provider.dart';
 import 'package:bhabin_radar/features/dashboards/data/dashboard_repository.dart';
 import 'package:bhabin_radar/features/dashboards/models/dashboard_summary.dart';
 import 'package:bhabin_radar/features/notifications/data/notification_repository.dart';
 import 'package:bhabin_radar/features/notifications/models/app_notification.dart';
+import 'package:bhabin_radar/features/profile/data/profile_repository.dart';
 import 'package:bhabin_radar/features/reports/data/user_report_repository.dart';
 import '../../features/dashboards/fake_dashboard_repository.dart';
 import '../../support/fake_auth_repository.dart';
@@ -53,6 +57,54 @@ class _RouterUserReportRepository implements UserReportRepository {
 
   @override
   Future<String?> createSignedMediaUrl(String storagePath) async => null;
+}
+
+class _RouterProfileRepository implements ProfileRepository {
+  static const _profile = Profile(
+    id: 'user-1',
+    fullName: 'Budi Santoso',
+    email: 'budi@example.com',
+    phone: '+6281234567890',
+    role: ProfileRole.user,
+    photoUrl: null,
+    regionId: null,
+  );
+
+  @override
+  Future<Profile> fetchOwnProfile() async => _profile;
+
+  @override
+  Future<Profile> updateOwnProfile({
+    required String fullName,
+    required String phone,
+    String? photoUrl,
+  }) async => Profile(
+    id: _profile.id,
+    fullName: fullName,
+    email: _profile.email,
+    phone: phone,
+    role: _profile.role,
+    photoUrl: photoUrl ?? _profile.photoUrl,
+    regionId: _profile.regionId,
+  );
+
+  @override
+  Future<void> requestEmailChange(String newEmail) async {}
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {}
+
+  @override
+  Future<String?> createSignedPhotoUrl(String photoPath) async => null;
+
+  @override
+  Future<String> uploadProfilePhoto({
+    required Uint8List bytes,
+    required String fileExtension,
+  }) async => 'profiles/user-1/avatar.$fileExtension';
 }
 
 void main() {
@@ -214,6 +266,52 @@ void main() {
       expect(find.byKey(const ValueKey('page-title-Laporan')), findsNothing);
     });
 
+    testWidgets('User profile loads and opens Edit Profil', (tester) async {
+      await _pumpApp(
+        tester,
+        initialSession: const AppSession(role: AppRole.user),
+        initialLocation: AppRoutes.userProfile,
+        profileRepository: _RouterProfileRepository(),
+      );
+
+      expect(
+        find.byKey(const ValueKey('user-profile-content')),
+        findsOneWidget,
+      );
+      expect(find.text('Budi Santoso'), findsOneWidget);
+      expect(find.text('budi@example.com'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('user-profile-edit-button')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('user-profile-edit-screen')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('User profile opens Ubah Password', (tester) async {
+      await _pumpApp(
+        tester,
+        initialSession: const AppSession(role: AppRole.user),
+        initialLocation: AppRoutes.userProfile,
+        profileRepository: _RouterProfileRepository(),
+      );
+
+      await tester.drag(
+        find.byKey(const ValueKey('user-profile-content')),
+        const Offset(0, -500),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('user-profile-change-password-button')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('user-change-password-screen')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('Admin sees only Admin destinations', (tester) async {
       await _pumpApp(
         tester,
@@ -349,6 +447,7 @@ Future<void> _pumpApp(
   AppSession? initialSession,
   String initialLocation = AppRoutes.login,
   DashboardRepository? dashboardRepository,
+  ProfileRepository? profileRepository,
 }) async {
   await tester.pumpWidget(
     BhabinRadarApp.forTesting(
@@ -358,6 +457,7 @@ Future<void> _pumpApp(
       dashboardRepository: dashboardRepository ?? FakeDashboardRepository(),
       userReportRepository: _RouterUserReportRepository(),
       notificationRepository: _RouterNotificationRepository(),
+      profileRepository: profileRepository ?? _RouterProfileRepository(),
     ),
   );
   await tester.pumpAndSettle();

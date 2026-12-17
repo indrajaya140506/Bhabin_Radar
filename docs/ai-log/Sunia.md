@@ -4,6 +4,34 @@
 
 ## Catatan Aktivitas
 
+## Task: T13 - Menghubungkan UI Profil User
+
+- **Tanggal:** 2026-12-17
+- **ID Task:** T13 (integrasi UI profil User)
+
+### Prompt asli
+
+```text
+lanjut update ui profil for user
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Menghubungkan route Profil User ke screen, Provider, dan Repository profil.
+2. Menyediakan aksi Edit Profil, Ubah Password, dan Logout melalui alur yang sudah tersedia.
+3. Menambahkan dependency injection repository dan test routing profil.
+
+### File dibuat atau diubah
+
+- `lib/app/app.dart`
+- `lib/app/routing/app_router.dart`
+- `test/app/routing/app_router_test.dart`
+- `docs/ai-log/Sunia.md`
+
+### Verifikasi Mahasiswa
+
+Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
+
 ## Task: T05 - Menghubungkan Home User ke dashboard
 
 - **Tanggal:** 2026-12-17

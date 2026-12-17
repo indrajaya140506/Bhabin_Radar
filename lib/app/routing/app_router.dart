@@ -5,12 +5,16 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/services/image_picker_service.dart';
 import '../../core/services/location_service.dart';
+import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/dashboards/data/dashboard_repository.dart';
 import '../../features/dashboards/presentation/providers/user_dashboard_provider.dart';
 import '../../features/dashboards/presentation/screens/user_dashboard_screen.dart';
 import '../../features/notifications/data/notification_repository.dart';
 import '../../features/notifications/presentation/providers/notification_provider.dart';
 import '../../features/notifications/presentation/screens/user_notifications_screen.dart';
+import '../../features/profile/data/profile_repository.dart';
+import '../../features/profile/presentation/providers/user_profile_provider.dart';
+import '../../features/profile/presentation/screens/user_profile_screen.dart';
 import '../../features/reports/data/report_submission_repository.dart';
 import '../../features/reports/data/user_report_repository.dart';
 import '../../features/reports/presentation/providers/report_provider.dart';
@@ -32,6 +36,7 @@ GoRouter createAppRouter(
   DashboardRepository? dashboardRepository,
   UserReportRepository? userReportRepository,
   NotificationRepository? notificationRepository,
+  ProfileRepository? profileRepository,
 }) {
   return GoRouter(
     initialLocation: initialLocation,
@@ -143,10 +148,26 @@ GoRouter createAppRouter(
           ),
           GoRoute(
             path: AppRoutes.userProfile,
-            builder: (context, state) => const NavigationPlaceholderScreen(
-              title: 'Profil',
-              showAccountActions: true,
-            ),
+            builder: (context, state) =>
+                ChangeNotifierProvider<UserProfileProvider>(
+                  create: (_) => UserProfileProvider(
+                    repository:
+                        profileRepository ??
+                        SupabaseProfileRepository(Supabase.instance.client),
+                  ),
+                  child: UserProfileScreen(
+                    onSignOut: () async {
+                      final authProvider = context.read<AuthProvider>();
+                      await authProvider.signOut();
+                      final errorMessage = authProvider.errorMessage;
+                      if (errorMessage != null && context.mounted) {
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(SnackBar(content: Text(errorMessage)));
+                      }
+                    },
+                  ),
+                ),
           ),
         ],
       ),
