@@ -1,5 +1,32 @@
+import 'dart:typed_data';
+
 import 'package:bhabin_radar/core/services/image_picker_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart' as image_picker;
+
+class _FakePlatformImagePicker extends image_picker.ImagePicker {
+  _FakePlatformImagePicker({this.cameraPhoto, this.galleryPhoto});
+
+  final image_picker.XFile? cameraPhoto;
+  final image_picker.XFile? galleryPhoto;
+  final List<image_picker.ImageSource> requestedSources = [];
+
+  @override
+  Future<image_picker.XFile?> pickImage({
+    required image_picker.ImageSource source,
+    double? maxWidth,
+    double? maxHeight,
+    int? imageQuality,
+    image_picker.CameraDevice preferredCameraDevice =
+        image_picker.CameraDevice.rear,
+    bool requestFullMetadata = true,
+  }) async {
+    requestedSources.add(source);
+    return source == image_picker.ImageSource.camera
+        ? cameraPhoto
+        : galleryPhoto;
+  }
+}
 
 class FakeImagePickerGateway implements ImagePickerGateway {
   FakeImagePickerGateway({this.cameraPhoto, this.galleryPhoto});
@@ -108,6 +135,43 @@ void main() {
 
     expect(result.status, PhotoSelectionStatus.cancelled);
   });
+
+  test(
+    'plugin gateway maps camera and gallery images into picked photos',
+    () async {
+      final picker = _FakePlatformImagePicker(
+        cameraPhoto: image_picker.XFile.fromData(
+          Uint8List(1024),
+          path: '/photos/camera.jpg',
+          mimeType: 'image/jpeg',
+        ),
+        galleryPhoto: image_picker.XFile.fromData(
+          Uint8List(2048),
+          path: '/photos/gallery.png',
+          mimeType: 'image/png',
+        ),
+      );
+      final service = ImagePickerService(
+        gateway: PluginImagePickerGateway(picker: picker),
+      );
+
+      final cameraResult = await service.pick(PhotoSource.camera);
+      final galleryResult = await service.pick(PhotoSource.gallery);
+
+      expect(picker.requestedSources, [
+        image_picker.ImageSource.camera,
+        image_picker.ImageSource.gallery,
+      ]);
+      expect(cameraResult.status, PhotoSelectionStatus.selected);
+      expect(cameraResult.photo?.path, '/photos/camera.jpg');
+      expect(cameraResult.photo?.sizeBytes, 1024);
+      expect(cameraResult.photo?.mimeType, 'image/jpeg');
+      expect(galleryResult.status, PhotoSelectionStatus.selected);
+      expect(galleryResult.photo?.path, '/photos/gallery.png');
+      expect(galleryResult.photo?.sizeBytes, 2048);
+      expect(galleryResult.photo?.mimeType, 'image/png');
+    },
+  );
 
   test('gateway error is returned without success-shaped data', () async {
     final service = ImagePickerService(gateway: _ErrorImagePickerGateway());

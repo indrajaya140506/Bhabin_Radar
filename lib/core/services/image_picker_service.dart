@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart' as image_picker;
 
 enum PhotoSource { camera, gallery }
 
@@ -41,51 +42,42 @@ abstract class ImagePickerGateway {
   Future<PickedPhoto?> pickFromGallery();
 }
 
-class MethodChannelImagePickerGateway implements ImagePickerGateway {
-  MethodChannelImagePickerGateway({MethodChannel? channel})
-    : channel = channel ?? const MethodChannel('bhabin_radar/device_media');
+class PluginImagePickerGateway implements ImagePickerGateway {
+  PluginImagePickerGateway({image_picker.ImagePicker? picker})
+    : _picker = picker ?? image_picker.ImagePicker();
 
-  final MethodChannel channel;
-
-  @override
-  Future<PickedPhoto?> pickFromCamera() {
-    return _pick('pickFromCamera');
-  }
+  final image_picker.ImagePicker _picker;
 
   @override
-  Future<PickedPhoto?> pickFromGallery() {
-    return _pick('pickFromGallery');
-  }
+  Future<PickedPhoto?> pickFromCamera() =>
+      _pick(image_picker.ImageSource.camera);
 
-  Future<PickedPhoto?> _pick(String method) async {
+  @override
+  Future<PickedPhoto?> pickFromGallery() =>
+      _pick(image_picker.ImageSource.gallery);
+
+  Future<PickedPhoto?> _pick(image_picker.ImageSource source) async {
     try {
-      final result = await channel.invokeMethod<Map<Object?, Object?>>(method);
+      final result = await _picker.pickImage(source: source);
       if (result == null) {
         return null;
       }
 
-      final path = result['path'];
-      final size = result['sizeBytes'];
-      if (path is! String || size is! int) {
-        throw const ImagePickerServiceException(
-          'The selected image has invalid data.',
-        );
-      }
-
       return PickedPhoto(
-        path: path,
-        sizeBytes: size,
-        mimeType: result['mimeType'] is String
-            ? result['mimeType'] as String
-            : null,
+        path: result.path,
+        sizeBytes: await result.length(),
+        mimeType: result.mimeType,
       );
     } on MissingPluginException {
       throw const ImagePickerServiceException(
         'Camera and gallery handler is not available on this device.',
       );
     } on PlatformException catch (error) {
+      final message = error.message?.trim();
       throw ImagePickerServiceException(
-        error.message ?? 'The photo could not be selected.',
+        message == null || message.isEmpty
+            ? 'The photo could not be selected.'
+            : message,
       );
     }
   }
@@ -93,7 +85,7 @@ class MethodChannelImagePickerGateway implements ImagePickerGateway {
 
 class ImagePickerService {
   ImagePickerService({ImagePickerGateway? gateway})
-    : gateway = gateway ?? MethodChannelImagePickerGateway();
+    : gateway = gateway ?? PluginImagePickerGateway();
 
   static const int maxPhotoCount = 5;
   static const int maxPhotoSizeBytes = 5 * 1024 * 1024;

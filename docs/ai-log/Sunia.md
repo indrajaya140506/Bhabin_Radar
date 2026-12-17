@@ -4,6 +4,39 @@
 
 ## Catatan Aktivitas
 
+## Task: T07 - Memperbaiki pemilihan foto laporan Android
+
+- **Tanggal:** 2026-12-18
+- **ID Task:** T07 (perbaikan integrasi kamera dan galeri)
+
+### Prompt asli
+
+```text
+atasi masalahnya
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Mengganti MethodChannel khusus yang tidak memiliki handler Android dengan adapter paket resmi `image_picker`.
+2. Memetakan path, ukuran, dan MIME type foto; mempertahankan validasi dan gateway yang dapat di-fake.
+3. Menambahkan dependency serta test adapter untuk pemilihan kamera/galeri; tes layanan dan form laporan lulus.
+4. Build APK belum terverifikasi karena konfigurasi Gradle proyek tidak kompatibel dengan Flutter SDK; belum ada perangkat Android terhubung.
+
+### File dibuat atau diubah
+
+- `lib/core/services/image_picker_service.dart`
+- `test/core/services/image_picker_service_test.dart`
+- `pubspec.yaml`
+- `pubspec.lock`
+- `linux/flutter/generated_plugin_registrant.cc`
+- `linux/flutter/generated_plugins.cmake`
+- `macos/Flutter/GeneratedPluginRegistrant.swift`
+- `windows/flutter/generated_plugin_registrant.cc`
+- `windows/flutter/generated_plugins.cmake`
+- `docs/ai-log/Sunia.md`
+
+### Verifikasi Mahasiswa
+
 ## Task: T14 - Menambahkan Logout Admin
 
 - **Tanggal:** 2026-12-18
