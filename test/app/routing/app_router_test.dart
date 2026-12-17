@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:bhabin_radar/app/app.dart';
 import 'package:bhabin_radar/app/routing/app_routes.dart';
 import 'package:bhabin_radar/app/routing/session_provider.dart';
+import 'package:bhabin_radar/features/auth/data/auth_repository.dart';
 import 'package:bhabin_radar/features/auth/models/profile.dart';
 import 'package:bhabin_radar/features/auth/presentation/providers/auth_provider.dart';
 import 'package:bhabin_radar/features/dashboards/data/dashboard_repository.dart';
@@ -351,6 +352,84 @@ void main() {
       );
     });
 
+    testWidgets('Admin dashboard loads data for its assigned region', (
+      tester,
+    ) async {
+      const adminProfile = Profile(
+        id: 'admin-1',
+        fullName: 'Aiptu Made',
+        email: 'made@example.com',
+        phone: '+628111222333',
+        role: ProfileRole.admin,
+        photoUrl: null,
+        regionId: '510806',
+      );
+      final dashboardRepository = FakeDashboardRepository(
+        reports: [
+          DashboardReportItem(
+            id: 'admin-report-1',
+            reportNumber: 'BR-20261217-0001',
+            title: 'Gangguan di Buleleng',
+            category: 'Keributan',
+            status: DashboardReportStatus.menungguVerifikasi,
+            createdAt: DateTime.utc(2026, 12, 17, 7),
+            reporterId: 'user-1',
+            regionId: '510806',
+          ),
+          DashboardReportItem(
+            id: 'admin-report-2',
+            reportNumber: 'BR-20261217-0002',
+            title: 'Laporan Wilayah Lain',
+            category: 'Pencurian',
+            status: DashboardReportStatus.selesai,
+            createdAt: DateTime.utc(2026, 12, 17, 8),
+            reporterId: 'user-2',
+            regionId: '510801',
+          ),
+        ],
+        notifications: [
+          DashboardNotificationItem(
+            id: 'admin-notification-1',
+            reportId: 'admin-report-1',
+            title: 'Laporan Baru Masuk',
+            message: 'Gangguan di Buleleng menunggu verifikasi.',
+            isRead: false,
+            createdAt: DateTime.utc(2026, 12, 17, 9),
+          ),
+        ],
+      );
+
+      await _pumpApp(
+        tester,
+        initialSession: const AppSession(role: AppRole.admin),
+        initialLocation: AppRoutes.adminDashboard,
+        dashboardRepository: dashboardRepository,
+        authRepository: FakeAuthRepository(profile: adminProfile),
+      );
+
+      final authContext = tester.element(find.byType(MaterialApp));
+      final authProvider = Provider.of<AuthProvider>(
+        authContext,
+        listen: false,
+      );
+      await authProvider.initialize();
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('admin-dashboard-screen')),
+        findsOneWidget,
+      );
+      expect(find.text('Wilayah Tugas: 510806'), findsOneWidget);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -700));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Gangguan di Buleleng'), findsOneWidget);
+      expect(find.text('Laporan Wilayah Lain'), findsNothing);
+      expect(find.text('Notifikasi Laporan Baru (1)'), findsOneWidget);
+      expect(dashboardRepository.adminCalls, 1);
+    });
+
     testWidgets('session changes refresh the protected route', (tester) async {
       await _pumpApp(tester);
       final sessionProvider = _sessionProvider(tester);
@@ -359,7 +438,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.byKey(const ValueKey('page-title-Dashboard')),
+        find.byKey(const ValueKey('admin-dashboard-uninitialized')),
         findsOneWidget,
       );
 
@@ -394,7 +473,7 @@ void main() {
       );
 
       expect(
-        find.byKey(const ValueKey('page-title-Dashboard')),
+        find.byKey(const ValueKey('admin-dashboard-uninitialized')),
         findsOneWidget,
       );
       expect(find.byKey(const ValueKey('page-title-Laporan')), findsNothing);
@@ -448,12 +527,13 @@ Future<void> _pumpApp(
   String initialLocation = AppRoutes.login,
   DashboardRepository? dashboardRepository,
   ProfileRepository? profileRepository,
+  AuthRepository? authRepository,
 }) async {
   await tester.pumpWidget(
     BhabinRadarApp.forTesting(
       initialSession: initialSession,
       initialLocation: initialLocation,
-      authRepository: FakeAuthRepository(),
+      authRepository: authRepository ?? FakeAuthRepository(),
       dashboardRepository: dashboardRepository ?? FakeDashboardRepository(),
       userReportRepository: _RouterUserReportRepository(),
       notificationRepository: _RouterNotificationRepository(),

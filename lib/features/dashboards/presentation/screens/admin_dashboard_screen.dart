@@ -28,31 +28,41 @@ class AdminDashboardScreen extends StatefulWidget {
 }
 
 class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
-  bool _initialLoadRequested = false;
+  AdminDashboardProvider? _loadRequestedBy;
+  String? _loadRequestedForAdmin;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!widget.autoLoad || _initialLoadRequested) {
+    if (!widget.autoLoad) {
       return;
     }
-    final profile = _resolveProfile(context);
-    if (profile != null) {
-      _initialLoadRequested = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          context.read<AdminDashboardProvider>().load(profile);
-        }
-      });
+    final profile = _resolveProfile(context, listen: true);
+    if (profile == null) {
+      return;
     }
+    final provider = context.read<AdminDashboardProvider>();
+    if (identical(provider, _loadRequestedBy) &&
+        profile.id == _loadRequestedForAdmin) {
+      return;
+    }
+
+    _loadRequestedBy = provider;
+    _loadRequestedForAdmin = profile.id;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted &&
+          identical(context.read<AdminDashboardProvider>(), provider)) {
+        provider.load(profile);
+      }
+    });
   }
 
-  Profile? _resolveProfile(BuildContext context) {
+  Profile? _resolveProfile(BuildContext context, {bool listen = false}) {
     if (widget.profile != null) {
       return widget.profile;
     }
     try {
-      return Provider.of<AuthProvider>(context, listen: false).profile;
+      return Provider.of<AuthProvider>(context, listen: listen).profile;
     } on ProviderNotFoundException {
       return null;
     }
@@ -71,7 +81,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     final profile = _resolveProfile(context);
 
     if (provider.isLoading ||
-        (_initialLoadRequested &&
+        (_loadRequestedBy != null &&
             provider.summary == null &&
             provider.errorMessage == null)) {
       return const DashboardLoadingView(

@@ -7,7 +7,9 @@ import '../../core/services/image_picker_service.dart';
 import '../../core/services/location_service.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/dashboards/data/dashboard_repository.dart';
+import '../../features/dashboards/presentation/providers/admin_dashboard_provider.dart';
 import '../../features/dashboards/presentation/providers/user_dashboard_provider.dart';
+import '../../features/dashboards/presentation/screens/admin_dashboard_screen.dart';
 import '../../features/dashboards/presentation/screens/user_dashboard_screen.dart';
 import '../../features/notifications/data/notification_repository.dart';
 import '../../features/notifications/presentation/providers/notification_provider.dart';
@@ -181,7 +183,21 @@ GoRouter createAppRouter(
           GoRoute(
             path: AppRoutes.adminDashboard,
             builder: (context, state) =>
-                const NavigationPlaceholderScreen(title: 'Dashboard'),
+                ChangeNotifierProvider<AdminDashboardProvider>(
+                  create: (_) => AdminDashboardProvider(
+                    repository:
+                        dashboardRepository ??
+                        SupabaseDashboardRepository(Supabase.instance.client),
+                  ),
+                  child: AdminDashboardScreen(
+                    onOpenReportsPressed: () =>
+                        context.go(AppRoutes.adminReports),
+                    onOpenNotificationsPressed: () =>
+                        context.go(AppRoutes.adminNotifications),
+                    onOpenReportPressed: (_) =>
+                        context.go(AppRoutes.adminReports),
+                  ),
+                ),
           ),
           GoRoute(
             path: AppRoutes.adminReports,

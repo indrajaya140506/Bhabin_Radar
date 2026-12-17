@@ -4,6 +4,33 @@
 
 ## Catatan Aktivitas
 
+## Task: T05 - Menghubungkan Dashboard Admin
+
+- **Tanggal:** 2026-12-17
+- **ID Task:** T05 (integrasi route Dashboard Admin)
+
+### Prompt asli
+
+```text
+selanjutnya dashboard di admin ui nya agar berfungsi
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Menghubungkan route Dashboard Admin ke screen, Provider, dan Repository dashboard yang tersedia.
+2. Menyajikan ringkasan sesuai wilayah tugas dari profil Admin dan mengarahkan aksi dashboard ke menu terkait.
+3. Menambahkan test route yang memastikan laporan di luar `region_id` Admin tidak ditampilkan.
+
+### File dibuat atau diubah
+
+- `lib/app/routing/app_router.dart`
+- `test/app/routing/app_router_test.dart`
+- `docs/ai-log/Sunia.md`
+
+### Verifikasi Mahasiswa
+
+Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
+
 ## Task: T13 - Menghubungkan UI Profil User
 
 - **Tanggal:** 2026-12-17
