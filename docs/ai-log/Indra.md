@@ -803,6 +803,89 @@ Mulai implementasi bagian yang tidak terblokir sekarang. Jangan menunggu konfirm
 
 Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
 
+## Task: T12 - Membangun Notifikasi Dalam Aplikasi dan Integrasi Push (FCM)
+
+- **Tanggal:** 2026-12-17
+- **ID Task:** T12
+- **Penanggung jawab utama:** Indra
+
+### Prompt asli
+
+```text
+Saya bertanggung jawab mengerjakan **T12 – Membangun Notifikasi Dalam Aplikasi dan Integrasi Push (FCM)** pada proyek Bhabin Radar.
+
+Tolong implementasikan fitur T12 sesuai arsitektur dan struktur kode yang sudah ada di repository.
+
+Fitur yang harus dibuat:
+
+1. Halaman notifikasi untuk User dan Admin.
+2. Model notifikasi `app_notification.dart`.
+3. Notification Repository untuk mengambil dan mengelola notifikasi.
+4. Notification Provider untuk mengatur loading, data, empty, dan error state.
+5. Notification Service untuk integrasi Firebase Cloud Messaging (FCM).
+6. Notifikasi User ketika laporan berhasil dikirim dan ketika status berubah menjadi Diverifikasi, Diproses, Selesai, atau Ditolak.
+7. Notifikasi Admin ketika ada laporan baru di wilayah tugasnya.
+8. Fitur menandai notifikasi sebagai sudah dibaca.
+9. Unit test, Provider test, dan Widget test.
+**Ketentuan penting:**
+
+- Ikuti arsitektur Screen–Provider–Repository yang sudah digunakan.
+- Gunakan Supabase dan Firebase sesuai konfigurasi proyek.
+- User dan Admin hanya boleh mengakses notifikasi miliknya sendiri.
+- Pisahkan notifikasi dalam aplikasi dengan push notification FCM.
+- Kegagalan FCM tidak boleh memengaruhi keberhasilan transaksi laporan.
+- Jangan mengubah pekerjaan anggota lain atau mengambil alih task T03, T04, T06, T10, dan T02.
+- Jangan mengarang skema database, RLS, atau konfigurasi FCM yang belum disepakati.
+- Jika ada dependency atau keputusan teknis yang belum tersedia, tandai sebagai BLOCKED dan kerjakan bagian yang bisa diselesaikan terlebih dahulu.
+Sebelum coding, periksa dokumentasi dan struktur proyek terlebih dahulu. Setelah selesai, jalankan `flutter analyze` dan `flutter test`, perbaiki error, lalu laporkan file yang dibuat, fitur yang berhasil, hasil pengujian, dan pekerjaan yang masih BLOCKED.
+
+Jangan melakukan commit atau push otomatis.
+```
+
+### Persetujuan teknis lanjutan (2026-12-17)
+
+- Notifikasi in-app dibuat atomik oleh trigger database; FCM dikirim asynchronous oleh server/Edge Function. Kegagalan push tidak membatalkan laporan atau menghapus baris notifikasi.
+- T03/Wahyu memiliki trigger, RLS, dan penyimpanan token; T06/Indra dan T10/Michale menyediakan event masing-masing; T02/Nanda mendaftarkan route. T12 hanya mengerjakan client dan modul yang menjadi tanggung jawabnya.
+- Client menggunakan `firebase_core` 4.x dan `firebase_messaging` 16.x dengan registration token. Konfigurasi client lokal/tidak di-commit; kredensial pengirim hanya di server. Migrasi FID dibahas terpisah.
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Menyelesaikan model, repository, Provider, layar notifikasi User/Admin, serta test unit/Provider/widget yang tidak memerlukan backend.
+2. Menambahkan `NotificationService` untuk izin, registration token/refresh, foreground/background message, dan membuka notifikasi; memakai Firebase Core 4.x dan Messaging 16.x.
+3. Mencatat persetujuan DK-07, setup Firebase lokal, serta pembagian pemilik di ARCHITECTURE dan TASKS; konfigurasi aktif tetap tidak di-commit.
+4. Membiarkan trigger/RLS/token server, event T06/T10, dan route T02 kepada pemiliknya; integrasi end-to-end masih BLOCKED.
+
+### File dibuat atau diubah
+
+- `lib/features/notifications/models/app_notification.dart`
+- `lib/features/notifications/data/notification_repository.dart`
+- `lib/features/notifications/presentation/providers/notification_provider.dart`
+- `lib/features/notifications/presentation/screens/notification_list_screen.dart`
+- `lib/features/notifications/presentation/screens/user_notifications_screen.dart`
+- `lib/features/notifications/presentation/screens/admin_notifications_screen.dart`
+- `lib/core/services/notification_service.dart`
+- `test/features/notifications/notification_features_test.dart`
+- `pubspec.yaml`
+- `pubspec.lock`
+- `.gitignore`
+- `docs/ARCHITECTURE.md`
+- `docs/TASKS.md`
+- `docs/ai-log/Indra.md`
+
+### Verifikasi AI
+
+- `dart format` pada 8 file Dart: selesai; file service baru diformat, file T12 lainnya tidak berubah format.
+- `flutter pub get --offline`: berhasil; dependency terkunci pada `firebase_core` 4.0.0 dan `firebase_messaging` 16.0.0 sesuai kontrak registration token.
+- `dart analyze lib/core/services/notification_service.dart`: lulus tanpa issue.
+- Test fokus notifikasi: 9 test lulus.
+- `flutter analyze --no-pub`: tidak ada error/warning, tetapi berakhir dengan 35 info deprecation untuk `package:flutter/material.dart` di seluruh workspace.
+- `flutter test --no-pub`: 114 lulus, 1 gagal pada test dashboard `UserDashboardScreen renders without overflow on compact Android viewports` (timeout `pumpAndSettle`/exception rendering); kegagalan di luar cakupan T12.
+- Build APK Android tidak dijalankan setelah izin perintah ditolak; pengujian FCM di perangkat tetap BLOCKED karena konfigurasi Firebase lokal dan kontrak token server belum tersedia.
+
+### Verifikasi Mahasiswa
+
+Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
+
 ## Template Catatan Aktivitas
 
 ### Task: [ID Task]

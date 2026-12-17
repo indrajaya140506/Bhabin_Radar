@@ -16,7 +16,7 @@ Provider
   └── integrasi notifikasi ── notifikasi dalam aplikasi / FCM
 ```
 
-Pilihan dasar Provider, GoRouter, `supabase_flutter: ^2.18.5`, `flutter_map`, OpenStreetMap, dan pengiriman push FCM melalui server telah disetujui kelompok. Provider tile tertentu dan detail operasional yang belum disetujui tetap ditunda; lihat bagian 14.
+Pilihan dasar Provider, GoRouter, `supabase_flutter: ^2.18.5`, `flutter_map`, OpenStreetMap, dan pengiriman push FCM melalui server telah disetujui kelompok. `firebase_core: ^4.0.0` dan `firebase_messaging: ^16.0.0` disetujui untuk T12 agar client memakai registration token sesuai kontrak backend saat ini. Provider tile tertentu dan detail operasional yang belum disetujui tetap ditunda; lihat bagian 14.
 
 ## 2. Arsitektur Screen–Provider–Repository
 
@@ -194,7 +194,7 @@ Kelompok menyetujui batas satu sampai lima foto per laporan dan ukuran maksimal 
 5. Foto tindak lanjut opsional dan disimpan privat. Riwayat yang telah tersimpan tidak dapat diedit atau dihapus langsung oleh User/Admin.
 6. User menerima notifikasi di dalam aplikasi dan push notification atas laporan terkirim dan perubahan status. Push notification laporan baru diberikan kepada Admin yang wilayah tugasnya sesuai.
 
-Notifikasi aplikasi disimpan di PostgreSQL/Supabase dan push FCM dikirim melalui server. Detail transaksi antara perubahan status, penyimpanan notifikasi, dan pengiriman push, token, retry, serta pencegahan duplikasi delivery masih ditunda; jangan menganggap push selalu berhasil hanya karena perubahan database berhasil.
+Notifikasi aplikasi dibuat oleh trigger database secara atomik bersama event laporan yang berhasil. FCM dikirim secara asynchronous melalui server/Edge Function; kegagalan push tidak boleh membatalkan transaksi laporan atau menghapus notifikasi in-app. RLS membatasi User/Admin pada notifikasi masing-masing. Client T12 hanya meminta izin, memperoleh registration token, mengamati refresh token, dan menerima event pesan; client tidak menulis token/notifikasi langsung ke tabel tanpa kontrak server. Pengelolaan token di server, detail deployment trigger/Edge Function, retry, dan deduplikasi delivery masih Deferred.
 
 ## 8. Navigasi per Role
 
@@ -219,7 +219,19 @@ Route login/registrasi tersedia sebelum sesi aktif. Jangan menampilkan menu atau
 | Image Picker | Mengambil foto kamera atau galeri; validasi JPG/JPEG/PNG dan ukuran maksimal 5 MB diterapkan sebelum upload. |
 | Geolocator/GPS | Meminta izin ketika diperlukan dan memperoleh koordinat laporan. Tidak digunakan untuk pelacakan real-time. |
 | Flutter Map + OpenStreetMap | Menampilkan titik laporan untuk Admin. Pilihan `flutter_map` dan OpenStreetMap disetujui. Tile provider spesifik dan cara konfigurasi key (jika perlu) masih ditunda; ketentuan penggunaan dan atribusi wajib dipatuhi. |
-| FCM | Push notification untuk laporan terkirim/status User dan laporan baru bagi Admin sesuai wilayah. Push dikirim melalui server dan notifikasi aplikasi disimpan di PostgreSQL/Supabase. Pemicu server, registrasi/refresh token, serta penanganan kegagalan masih ditunda. |
+| FCM | Client menggunakan `firebase_core: ^4.0.0` dan `firebase_messaging: ^16.0.0` untuk permission, registration token, refresh token, dan pesan foreground/background. In-app notifications dibuat di Supabase oleh trigger database; server/Edge Function mengirim FCM secara asynchronous. Kredensial pengirim hanya di server. Integrasi token ke server, detail deployment, retry, dan deduplikasi masih Deferred. |
+
+### Setup Firebase client untuk T12
+
+1. Daftarkan aplikasi Android di Firebase dengan `applicationId` `com.indrajaya.bhabin_radar`.
+2. Setelah berkoordinasi dengan pemilik T02, pengelola konfigurasi menjalankan `firebase login`, `dart pub global activate flutterfire_cli`, lalu `flutterfire configure` untuk platform yang disetujui. Tinjau perubahan Gradle yang dihasilkan; T12 tidak mengubah file platform milik T02.
+3. Simpan `lib/firebase_options.dart`, `android/app/google-services.json`, dan konfigurasi platform lain secara lokal; semuanya tidak boleh di-commit. File yang diabaikan dicatat di `.gitignore`.
+4. Pemilik app shell T02 menginisialisasi Firebase sebelum memakai `NotificationService`, menggunakan `DefaultFirebaseOptions.currentPlatform` dari konfigurasi lokal.
+5. Minta izin notifikasi setelah UI menjelaskan alasannya. Kirim registration token/refresh ke mekanisme server hanya setelah kontrak registrasi token T03 tersedia; jangan menaruh kredensial pengirim pada client.
+
+Konfigurasi Firebase lokal belum tersedia di repository. Inisialisasi perangkat dan pengujian FCM end-to-end masih BLOCKED sampai konfigurasi lokal serta kontrak server disediakan.
+
+Rujukan: [Firebase setup untuk Flutter](https://firebase.google.com/docs/flutter/setup) dan [FCM client untuk Flutter](https://firebase.google.com/docs/cloud-messaging/flutter/client).
 
 ## 10. Model Data
 
@@ -284,7 +296,7 @@ Kelompok menyetujui keputusan dasar DK-01 sampai DK-13 sebagaimana dicatat pada 
 | DK-04 | Terapkan RLS, Storage bucket privat, signed URL, dan otorisasi berdasarkan kepemilikan/wilayah. | Struktur bucket/path, policy RLS, validasi otorisasi, hak akses tiap jenis foto, serta masa berlaku signed URL. |
 | DK-05 | Laporan memiliki minimal satu dan maksimal lima foto; JPG/JPEG/PNG, maksimal 5 MB per foto. | Skema multi-foto (termasuk pilihan tabel), urutan operasi, pemulihan upload parsial/berkas yatim, kompresi/resolusi, dan batas total penyimpanan. |
 | DK-06 | Nomor laporan menggunakan `BR-YYYYMMDD-XXXX`, counter harian aman terhadap konkurensi, zona waktu Asia/Makassar. | Mekanisme database konkret untuk counter dan penanganan kegagalan/transaksi. |
-| DK-07 | Notifikasi aplikasi disimpan pada PostgreSQL/Supabase; push FCM dikirim melalui server. | Mekanisme pemicu/server, registrasi dan refresh token, transaksi, retry, serta deduplikasi delivery. |
+| DK-07 | Notifikasi in-app dibuat oleh trigger database secara atomik; FCM dikirim asynchronous melalui server/Edge Function. Kegagalan FCM tidak membatalkan laporan atau menghapus notifikasi. User/Admin dibatasi oleh RLS. Client T12 memakai `firebase_core: ^4.0.0` dan `firebase_messaging: ^16.0.0` dengan registration token; konfigurasi client lokal dan kredensial pengirim hanya di server. | Kontrak penyimpanan/registrasi token server, deployment trigger/Edge Function, retry dan deduplikasi delivery. Persetujuan rinci disampaikan pada 2026-12-17; integrasi yang memerlukan T03/T06/T10 tetap mengikuti kontrak kepemilikan. |
 | DK-08 | Terapkan validasi GPS dan penanganan error sesuai PRD; retry dilakukan manual, bukan otomatis. | Nilai timeout/akurasi, kapan retry ditawarkan, penanganan partial success, dan definisi “laporan ganda” (idempotensi atau deteksi laporan serupa). |
 | DK-09 | Registrasi User wajib diverifikasi sebelum fitur utama; sediakan status dan kirim ulang. Perubahan email memakai Supabase Auth, mempertahankan email lama hingga email baru dikonfirmasi, serta menampilkan status menunggu dan kegagalan relevan. | Callback/deep link aplikasi dan konfigurasi URL callback spesifik. |
 | DK-10 | Halaman ubah password terpisah; password lama diverifikasi dengan Supabase Auth; password baru wajib minimal 8 karakter, berbeda dari password lama, dan cocok dengan konfirmasi. Sesi tetap aktif setelah berhasil dan dipertahankan saat gagal. | Pemetaan error Auth harus tetap tidak membocorkan password. |
