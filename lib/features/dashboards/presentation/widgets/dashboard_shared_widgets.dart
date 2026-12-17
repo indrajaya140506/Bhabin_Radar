@@ -186,14 +186,22 @@ class DashboardReportTile extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
-        trailing: Chip(
-          label: Text(report.status.label, style: theme.textTheme.labelSmall),
-          backgroundColor: _statusContainerColor(
-            theme.colorScheme,
-            report.status,
+        trailing: SizedBox(
+          width: 112,
+          child: Chip(
+            label: Text(
+              report.status.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall,
+            ),
+            backgroundColor: _statusContainerColor(
+              theme.colorScheme,
+              report.status,
+            ),
+            side: BorderSide.none,
+            visualDensity: VisualDensity.compact,
           ),
-          side: BorderSide.none,
-          visualDensity: VisualDensity.compact,
         ),
       ),
     );

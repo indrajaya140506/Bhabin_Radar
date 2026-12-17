@@ -208,8 +208,11 @@ void main() {
             theme: AppTheme.lightTheme,
             home: ChangeNotifierProvider<UserDashboardProvider>.value(
               value: provider,
-              child: const Scaffold(
-                body: UserDashboardScreen(profile: userProfile),
+              child: Scaffold(
+                body: UserDashboardScreen(
+                  key: ValueKey(size),
+                  profile: userProfile,
+                ),
               ),
             ),
           ),

@@ -119,3 +119,39 @@ Kerjakan hanya cakupan awal task T07 (service kamera, foto, permission, dan GPS)
 - [x] Sudah menjalankan sendiri `flutter analyze lib/core/permissions lib/core/services test/core` (tidak ada issue/error/warning).
 - [x] Sudah menjalankan sendiri `flutter test test/core` (seluruh 17 test lulus).
 - Catatan: Pengujian manual pada perangkat Android fisik belum dilakukan karena implementasi saat ini masih berupa service/adapter `MethodChannel` sebelum penambahan dependency plugin disepakati tim.
+
+---
+
+### Task: T05
+
+- **Tanggal:** 2026-12-17
+- **ID Task:** T05
+
+### Prompt asli
+
+```text
+Baca AGENTS.md terlebih dahulu.
+Setelah merge origin/main, ada 1 test gagal dari 115 test:
+test/features/dashboards/dashboard_screens_test.dart -> "UserDashboardScreen renders without overflow on compact Android viewports"
+(Multiple exceptions 6022).
+
+Jalankan test spesifik tersebut, temukan exception pertama/akar masalah overflow atau layout pada UserDashboardScreen di viewport compact, lalu perbaiki seminimal mungkin tanpa mengubah logika bisnis atau desain di luar kebutuhan responsif.
+Setelah itu jalankan flutter test test/features/dashboards/dashboard_screens_test.dart dan laporkan penyebab serta perubahannya.
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Menjalankan test compact dan menemukan assertion pertama: trailing `Chip` pada `ListTile` mengonsumsi seluruh lebar tile pada viewport 320.
+2. Membatasi trailing status menjadi `SizedBox` selebar 112 dan menambahkan ellipsis pada label agar tetap responsif tanpa mengubah logika bisnis.
+3. Menambahkan key viewport pada test untuk membuat state screen baru per ukuran, sehingga `pumpAndSettle` tidak memakai state loading lama pada viewport kedua.
+4. Menjalankan test spesifik dan seluruh file dashboard; 7 test lulus, lalu menjalankan `flutter analyze` dengan 35 info deprecation tanpa error/warning.
+
+### File dibuat atau diubah
+
+- lib/features/dashboards/presentation/widgets/dashboard_shared_widgets.dart
+- test/features/dashboards/dashboard_screens_test.dart
+- docs/ai-log/Nanda.md
+
+### Verifikasi Mahasiswa
+
+Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
