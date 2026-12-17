@@ -265,6 +265,14 @@ Dependency di atas menunjukkan kebutuhan hasil sebelumnya, bukan kewajiban satu 
   - Email memerlukan verifikasi; foto tetap privat; Admin tidak dapat mengubah role atau wilayah tugas sendiri.
   - Password diubah melalui alur terpisah; tidak ada fungsi penghapusan laporan/media atau penetapan akun Admin.
 - **Test criteria:** Unit/widget test validasi dan state; repository/access test memastikan role/wilayah tidak dapat diubah sendiri dan hanya profil pemilik yang dapat dibaca/diubah; uji verifikasi email dengan akun test.
+- **Status implementasi bertahap (2026-12-17):** Screen profil/edit/password Admin tersedia. Profil membaca model Auth T04; edit form hanya mengubah nama/telepon melalui callback injeksi; screen password memakai ulang alur T04. Belum ada repository/provider profil terintegrasi dan T14 belum selesai.
+- **Dependency dan blocker integrasi:**
+  - **T13:** `profile_repository.dart` dan kontrak repository bersama belum tersedia. T13 perlu menyediakan operasi baca/simpan profil dan memetakan kegagalan ke `AdminProfileSaveFailure`; T14 tidak membuat repository duplikat. Screen edit menonaktifkan simpan jika callback T13 belum diberikan.
+  - **T02:** Jangan mengubah routing milik Nanda. T02 perlu menghubungkan route Admin Profil ke screen ini, menambah/menentukan route edit, dan menghubungkan aksi email/password dengan role guard Admin. Nama route edit/password perlu diselaraskan dengan Nanda.
+  - **T03/DK-04:** Upload/tampil foto profil privat, lokasi/path Storage, policy dan signed URL belum ditetapkan. T14 tidak mengakses Storage; foto tetap placeholder sampai kontrak disepakati.
+  - **T03/T13:** Format nomor telepon yang diterima belum memiliki validator bersama dan label wilayah hanya menampilkan `region_id` sampai katalog wilayah tersedia pada kontrak client. Samakan validasi dan resolusi nama wilayah dengan T13/T03.
+  - **T04:** Perubahan email menggunakan alur Auth yang sudah ada dan harus tetap menunggu verifikasi; ubah password menggunakan alur bersama yang memverifikasi password lama. Integrasi navigasi tetap melalui T02.
+- **Kebutuhan integrasi:** T13 menyediakan repository/provider profil bersama; T02 memasang screen dan role-guarded routes; T03 menyepakati akses foto privat sebelum upload/tampilan; T04 tetap menjadi sumber Auth/profile dan alur password/email. Jangan menandai T14 selesai sebelum simpan profil, verifikasi email, policy akses, dan pengujian backend/role berhasil.
 
 ### T15 - Mengintegrasikan fitur, menjalankan pengujian bersama, dan menyiapkan demo
 

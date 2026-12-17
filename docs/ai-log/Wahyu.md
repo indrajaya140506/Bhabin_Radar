@@ -504,6 +504,50 @@ Lakukan audit terlebih dahulu, kemudian implementasikan bagian yang aman tanpa m
 ### Verifikasi Mahasiswa
 
 
+### Task: T14 — Implementasi bertahap Profil Admin
+
+- **Tanggal:** 2026-12-17
+- **ID Task:** T14
+
+### Prompt asli
+
+```text
+saya sudah di branch saya, dan task sebelum nya sudah dibuat, lanjut ke task 14 yaitu tugas saya wahyu.md. dan nanti catat juga di log wahyu.md untuk task 14 nya.
+
+baca dulu task 14 di tasks.md dan kerjakan.
+```
+
+### Klarifikasi pelaksanaan
+
+Pengguna memilih implementasi parsial. Repository bersama T13, routing T02, dan kontrak media privat T03 belum tersedia/disepakati; bagian yang bergantung padanya tetap diblokir dan T14 tidak ditandai selesai.
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Mengaudit acceptance criteria T14, model `Profile` dan AuthProvider T04, serta memastikan repository T13 dan layar profil belum tersedia.
+2. Membuat screen profil/edit/password Admin; memakai AuthProvider T04, membatasi edit ke nama/telepon, dan tidak mengubah role/wilayah atau membuka foto privat.
+3. Menyediakan callback injeksi untuk penyimpanan profil, email, dan integrasi route; menonaktifkan simpan sampai kontrak T13 tersedia.
+4. Menambahkan test fake dan dokumentasi blocker integrasi T13, T02, T03, serta T04.
+
+### File dibuat atau diubah
+
+- `lib/features/profile/presentation/screens/admin_profile_screen.dart`
+- `lib/features/profile/presentation/screens/admin_profile_edit_screen.dart`
+- `lib/features/profile/presentation/screens/admin_change_password_screen.dart`
+- `test/features/profile/admin_profile_test.dart`
+- `docs/TASKS.md`
+- `docs/ai-log/Wahyu.md`
+
+### Verifikasi teknis
+
+- `dart format` pada empat file Dart T14: selesai.
+- `flutter test test/features/profile/admin_profile_test.dart`: 6 test lulus.
+- `flutter test`: 39 test lulus.
+- `flutter analyze` berakhir dengan status gagal karena 19 info deprecation `package:flutter/material.dart`; `flutter analyze --no-fatal-infos` selesai tanpa error/warning, dengan 19 info tersebut.
+- Belum diuji terhadap Supabase nyata. Penyimpanan profil, format telepon bersama, route T02, perubahan email terverifikasi, dan akses media privat masih menunggu integrasi/kontrak terkait.
+
+### Verifikasi Mahasiswa
+
+
 ## Template Catatan Aktivitas
 
 ### Task: [ID Task]
