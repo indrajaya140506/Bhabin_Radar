@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bhabin_radar/features/auth/data/auth_repository.dart';
 import 'package:bhabin_radar/features/auth/models/profile.dart';
 
@@ -14,11 +16,17 @@ class FakeAuthRepository implements AuthRepository {
     ),
     this.signInFailure,
     this.signOutFailure,
+    this.registerCompleter,
+    this.registrationResult,
   });
 
   final Profile profile;
   final AuthFailure? signInFailure;
   final AuthFailure? signOutFailure;
+  final Completer<void>? registerCompleter;
+  final RegistrationResult? registrationResult;
+  int registerCalls = 0;
+  String? registeredEmail;
   String? resentEmail;
   String? changedEmail;
   bool signedOut = false;
@@ -39,13 +47,16 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<PendingEmailVerification> registerUser({
+  Future<RegistrationResult> registerUser({
     required String fullName,
     required String email,
     required String phone,
     required String password,
   }) async {
-    return PendingEmailVerification(email);
+    registerCalls++;
+    registeredEmail = email;
+    await registerCompleter?.future;
+    return registrationResult ?? RegistrationResult.confirmationRequired(email);
   }
 
   @override

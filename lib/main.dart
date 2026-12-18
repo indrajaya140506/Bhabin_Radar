@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/app.dart';
+import 'app/screens/splash_screen.dart';
 import 'core/config/supabase_config.dart';
 
 Future<void> main() async {
@@ -15,7 +16,7 @@ Future<void> main() async {
     url: SupabaseConfig.url,
     publishableKey: SupabaseConfig.anonKey,
   );
-  runApp(const BhabinRadarApp());
+  runApp(const SplashScreen(child: BhabinRadarApp()));
 }
 
 class _ConfigurationRequiredApp extends StatelessWidget {

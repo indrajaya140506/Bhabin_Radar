@@ -40,6 +40,89 @@ kerjakan TO 3, tanpa menggunakan terminal, jika ada perintah terminal, biarkan s
 
 ### Verifikasi Mahasiswa
 
+### Task: Splash Screen (Flash Screen)
+
+- **Tanggal:** 2026-12-18
+- **ID Task:** Splash Screen (tidak tercantum di TASKS.md)
+
+### Prompt asli
+
+```text
+Saya ingin membuat **Splash Screen (Flash Screen)** untuk aplikasi Flutter Bhabin Radar dengan menggunakan logo B yang telah saya berikan sebagai identitas utama aplikasi.
+
+**Fokus utama:**
+Buat splash screen yang modern, elegan, profesional, dan memiliki animasi serta transisi yang halus ketika pengguna pertama kali membuka aplikasi.
+
+### 1. Desain Splash Screen
+
+- Gunakan logo B yang sudah saya berikan sebagai elemen utama.
+- Pertahankan bentuk dan identitas logo. Jangan mengganti desain logo dengan logo lain.
+- Gunakan warna burgundy gelap sebagai warna utama background, dipadukan dengan warna yang sesuai dengan identitas logo.
+- Buat tampilan minimalis, bersih, dan premium.
+- Logo harus berada di tengah layar dengan proporsi yang tepat.
+- Hindari elemen visual yang terlalu ramai.
+
+### 2. Animasi dan Transisi
+Buat animasi pembukaan yang elegan dengan urutan:
+
+- Background muncul dengan transisi fade-in.
+- Logo B muncul menggunakan kombinasi efek fade-in dan scale-up secara perlahan.
+- Tambahkan efek visual subtle seperti soft glow atau highlight yang tidak berlebihan.
+- Setelah animasi selesai, tampilkan transisi fade-out menuju halaman utama aplikasi.
+- Pastikan animasi berjalan smooth dan tidak terasa lambat.
+
+### 3. Ketentuan Teknis
+
+- Implementasikan menggunakan Flutter dengan struktur kode yang sudah digunakan dalam project.
+- Splash screen hanya ditampilkan ketika aplikasi pertama kali dibuka atau saat aplikasi dijalankan ulang.
+- Gunakan mekanisme navigasi yang sudah tersedia dalam project.
+- Pastikan tidak terjadi konflik dengan sistem routing, autentikasi, maupun session management.
+- Perhatikan lifecycle aplikasi agar splash screen tidak menyebabkan navigasi berulang.
+- Gunakan durasi animasi yang proporsional dan responsif terhadap berbagai ukuran layar.
+
+### 4. Batasan Perubahan (SANGAT PENTING)
+
+- HANYA fokus pada pembuatan dan implementasi Splash Screen.
+- Jangan mengubah fitur, fungsi, logika bisnis, maupun tampilan halaman lain.
+- Jangan mengubah sistem autentikasi, Supabase, API, database, state management, maupun konfigurasi routing yang tidak diperlukan.
+- Jangan melakukan refactoring pada file lain yang tidak berkaitan dengan implementasi Splash Screen.
+- Jangan menghapus atau mengurangi fitur yang sudah tersedia.
+- Pertahankan seluruh struktur dan arsitektur project yang sekarang.
+
+### 5. Pemeriksaan Akhir
+Setelah implementasi:
+
+- Pastikan aplikasi dapat dijalankan seperti sebelumnya.
+- Pastikan splash screen muncul sebelum halaman utama.
+- Pastikan navigasi setelah splash screen tetap mengikuti alur autentikasi yang sudah ada.
+- Pastikan tidak ada error atau regresi pada fitur lainnya.
+**Instruksi terakhir:** Sebelum melakukan perubahan, periksa terlebih dahulu struktur project dan sistem routing yang sudah ada. Pilih pendekatan implementasi paling minimal dengan perubahan file sesedikit mungkin. Jangan mengubah bagian lain di luar kebutuhan Splash Screen.
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Membuat splash beranimasi fade/scale dengan glow halus dan warna burgundy menggunakan logo B yang disediakan.
+2. Menampilkan splash satu kali per peluncuran di root `main.dart`, tanpa mengubah GoRouter; child aplikasi tetap terpasang agar inisialisasi sesi tidak terulang.
+3. Mendaftarkan aset logo dan menambahkan widget test untuk memastikan splash tampil lebih dulu, lalu halaman aplikasi kembali interaktif.
+
+### File dibuat atau diubah
+
+- `assets/images/logo_bhabin_radar.png` (aset disediakan mahasiswa)
+- `pubspec.yaml`
+- `lib/main.dart`
+- `lib/app/screens/splash_screen.dart`
+- `test/app/screens/splash_screen_test.dart`
+- `docs/ai-log/Wahyu.md`
+
+### Verifikasi teknis
+
+- `dart format` pada file Dart yang diubah: selesai.
+- `flutter test test/app/screens/splash_screen_test.dart`: 1 test lulus.
+- `flutter test test/app/routing/app_router_test.dart`: 20 test lulus.
+- `flutter analyze --no-fatal-infos`: selesai tanpa error/warning; `flutter analyze` biasa mencatat 42 info deprecation `package:flutter/material.dart`.
+
+### Verifikasi Mahasiswa
+
 
 ### Task: T04 (bantuan implementasi Wahyu)
 
@@ -635,3 +718,66 @@ Di akhir, rangkum file yang diubah, paket/provider yang dipakai, dan apakah ada 
 ### Verifikasi Mahasiswa
 
 Diisi sendiri oleh mahasiswa setelah memeriksa hasil. AI tidak mengisi atau mencentang bagian ini.
+
+### Task: T04 — Penyesuaian register tanpa konfirmasi email
+
+- **Tanggal:** 2026-12-18
+- **ID Task:** T04 (penyesuaian alur register/login)
+
+### Prompt asli
+
+```text
+Saat ini proses register sudah berhasil, tetapi alur register/login masih meminta verifikasi email.
+Asumsi: pengaturan "Confirm email" pada Supabase Auth (mode development) dinonaktifkan agar akun baru bisa langsung login tanpa verifikasi email.
+
+Tolong sesuaikan HANYA penanganan alur register tanpa verifikasi email dan loginnya, TANPA mengutak-atik struktur proyek atau fitur lain:
+
+1. Periksa dulu file yang khusus menangani Register dan Login (form, controller/provider, dan service/repository auth):
+   - Cari apakah ada pengecekan client-side seperti `emailConfirmedAt == null`, pesan wajib "cek email untuk verifikasi" setelah `signUp`, atau redirect paksa ke halaman/dialog verifikasi email.
+   - Jangan ubah struktur folder, route lain, tema/layout umum, payload metadata (`data`), sinkronisasi `public.profiles`, maupun alur logout/session global yang sudah berjalan.
+
+2. Sesuaikan penanganan hasil Register (`auth.signUp`):
+   - Hapus/nonaktifkan logika client-side yang memaksa pengguna memverifikasi email sebelum bisa masuk/login jika memang ada.
+   - Jika `signUp` berhasil dan mengembalikan `response.session != null`, langsung anggap registrasi selesai dan ikuti alur navigasi sukses yang sudah ada (jangan menampilkan pesan "cek email untuk verifikasi").
+   - Jika `signUp` berhasil namun `response.session == null` (berarti pengaturan Confirm email di server Supabase masih aktif), jangan membuat bypass palsu atau redirect diam-diam; cukup tampilkan pesan informatif singkat bahwa akun berhasil dibuat, tetapi fitur konfirmasi email di server Supabase masih aktif (arahkan untuk menonaktifkan Confirm email di Supabase Auth).
+
+3. Sesuaikan penanganan saat Login (`auth.signInWithPassword`):
+   - Pastikan tidak ada blokir client-side berbasis `emailConfirmedAt` yang mencegah login setelah kredensial diterima Supabase.
+   - Jika Supabase server tetap melempar `AuthException` dengan kode `email_not_confirmed`, tampilkan pesan Bahasa Indonesia yang jelas (mis. "Email akun ini belum terkonfirmasi di server Supabase. Untuk akun uji lama, konfirmasi akun lewat Supabase Dashboard/SQL Editor atau daftar akun baru setelah Confirm email dimatikan.").
+   - Pertahankan penanganan error login lain yang sudah ada.
+
+4. Verifikasi:
+   - Jalankan `flutter analyze` dan pastikan tidak ada error baru.
+   - Di akhir, tampilkan hanya daftar file yang diubah dan ringkasan diff singkat untuk memastikan tidak ada file/struktur di luar alur register-login yang tersentuh.
+
+Batasan ketat:
+- Jangan gunakan `service_role` key, admin API, atau trik bypass autentikasi di client.
+- Jangan menambah/mengubah package di `pubspec.yaml`.
+- Jangan menyentuh file Dashboard, Data Laporan, Peta Lokasi, Task T10, RPC, RLS, maupun file migrasi SQL Supabase.
+- Jangan refactor atau merapikan kode di luar kebutuhan register/login tanpa verifikasi ini.
+```
+
+### Ringkasan tindakan (maksimal 4 baris)
+
+1. Mengubah hasil `signUp` agar session dari Supabase menandai registrasi berhasil; tanpa session tetap menampilkan informasi bahwa Confirm email server masih aktif.
+2. Menghapus blokir login berbasis status konfirmasi client dan memetakan `email_not_confirmed` ke pesan Indonesia; alur session global dan logout tetap utuh.
+3. Menyesuaikan test login/register agar memeriksa navigasi dashboard dengan fixture dashboard yang terisolasi.
+
+### File dibuat atau diubah
+
+- `lib/features/auth/data/auth_repository.dart`
+- `lib/features/auth/presentation/providers/auth_provider.dart`
+- `test/support/fake_auth_repository.dart`
+- `test/features/auth/auth_provider_test.dart`
+- `test/features/auth/auth_registration_error_test.dart`
+- `test/widget_test.dart`
+- `docs/ai-log/Wahyu.md`
+
+### Verifikasi teknis
+
+- Test Auth provider dan pemetaan error: lulus.
+- Test widget Register (tanpa session/dengan session) dan Login: lulus.
+- `flutter analyze`: 40 info deprecation `package:flutter/material.dart`, tanpa error atau warning; `flutter analyze --no-fatal-infos` lulus.
+- Rangkaian penuh `test/widget_test.dart` masih gagal pada test logout; cakupan terfokus untuk Register/Login lulus.
+
+### Verifikasi Mahasiswa

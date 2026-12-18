@@ -1,11 +1,38 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../models/registration_email.dart';
 import '../models/profile.dart';
 
 class AuthFailure implements Exception {
   const AuthFailure(this.message);
 
   final String message;
+
+  factory AuthFailure.forRegistrationCode(String? code) {
+    return AuthFailure(switch (code) {
+      'email_address_invalid' =>
+        'Alamat email tidak valid atau ditolak sistem. Pastikan format benar, bukan domain uji, dan username Gmail minimal 6 karakter.',
+      'email_address_not_authorized' =>
+        'Pengiriman email verifikasi dibatasi oleh SMTP bawaan Supabase (hanya untuk anggota tim proyek).',
+      'over_email_send_rate_limit' =>
+        'Batas pengiriman email sementara tercapai. Silakan coba lagi nanti.',
+      'user_already_exists' || 'email_exists' =>
+        'Email sudah terdaftar. Silakan login atau gunakan email lain.',
+      'weak_password' => 'Password belum memenuhi ketentuan keamanan.',
+      'email_provider_disabled' =>
+        'Pendaftaran menggunakan email sedang dinonaktifkan.',
+      _ => 'Registrasi gagal. Periksa data dan coba kembali.',
+    });
+  }
+
+  factory AuthFailure.forLoginCode(String? code) {
+    return AuthFailure(switch (code) {
+      'email_not_confirmed' =>
+        'Email akun ini belum terkonfirmasi di server Supabase. Untuk akun uji lama, konfirmasi akun lewat Supabase Dashboard/SQL Editor atau daftar akun baru setelah Confirm email dimatikan.',
+      _ => 'Login gagal. Periksa email dan password.',
+    });
+  }
 
   @override
   String toString() => message;
@@ -17,12 +44,26 @@ class PendingEmailVerification {
   final String email;
 }
 
+class RegistrationResult {
+  const RegistrationResult._({required this.email, this.profile});
+
+  const RegistrationResult.confirmationRequired(String email)
+    : this._(email: email);
+
+  factory RegistrationResult.authenticated(Profile profile) {
+    return RegistrationResult._(email: profile.email, profile: profile);
+  }
+
+  final String email;
+  final Profile? profile;
+}
+
 abstract interface class AuthRepository {
   Future<Profile?> restoreProfile();
 
   Future<Profile> signIn({required String email, required String password});
 
-  Future<PendingEmailVerification> registerUser({
+  Future<RegistrationResult> registerUser({
     required String fullName,
     required String email,
     required String phone,
@@ -66,49 +107,70 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<Profile> signIn({required String email, required String password}) {
     return _execute(() async {
-      final response = await _client.auth.signInWithPassword(
-        email: email.trim(),
-        password: password,
-      );
+      final AuthResponse response;
+      try {
+        response = await _client.auth.signInWithPassword(
+          email: email.trim(),
+          password: password,
+        );
+      } on AuthException catch (error) {
+        if (error.code == 'email_not_confirmed') {
+          throw AuthFailure.forLoginCode(error.code);
+        }
+        rethrow;
+      }
       final user = response.user;
       if (user == null) {
         throw const AuthFailure('Login gagal. Periksa email dan password.');
-      }
-      if (user.emailConfirmedAt == null) {
-        await _client.auth.signOut();
-        throw const AuthFailure(
-          'Email belum diverifikasi. Periksa email atau kirim ulang verifikasi.',
-        );
       }
       return _loadProfile(user.id, user.email ?? email.trim());
     });
   }
 
   @override
-  Future<PendingEmailVerification> registerUser({
+  Future<RegistrationResult> registerUser({
     required String fullName,
     required String email,
     required String phone,
     required String password,
   }) {
     return _execute(() async {
-      final normalizedEmail = email.trim();
-      final response = await _client.auth.signUp(
-        email: normalizedEmail,
-        password: password,
-        data: {'full_name': fullName.trim(), 'phone': phone.trim()},
+      final normalizedEmail = RegistrationEmail.normalize(email);
+      final validationError = RegistrationEmail.validationError(
+        normalizedEmail,
       );
+      if (validationError != null) {
+        throw AuthFailure(validationError);
+      }
+
+      final AuthResponse response;
+      try {
+        response = await _client.auth.signUp(
+          email: normalizedEmail,
+          password: password,
+          data: {'full_name': fullName.trim(), 'phone': phone.trim()},
+        );
+      } on AuthException catch (error) {
+        if (kDebugMode) {
+          debugPrint(
+            '[AuthRegister] code=${error.code}, statusCode=${error.statusCode}',
+          );
+        }
+        throw AuthFailure.forRegistrationCode(error.code);
+      }
+
       final user = response.user;
       if (user == null) {
         throw const AuthFailure('Registrasi gagal. Coba kembali.');
       }
-      if (response.session != null && user.emailConfirmedAt == null) {
-        await _client.auth.signOut();
-        throw const AuthFailure(
-          'Verifikasi email belum diwajibkan di konfigurasi Supabase.',
-        );
+      if (response.session == null) {
+        return RegistrationResult.confirmationRequired(normalizedEmail);
       }
-      return PendingEmailVerification(normalizedEmail);
+      final profile = await _loadProfile(
+        user.id,
+        user.email ?? normalizedEmail,
+      );
+      return RegistrationResult.authenticated(profile);
     });
   }
 

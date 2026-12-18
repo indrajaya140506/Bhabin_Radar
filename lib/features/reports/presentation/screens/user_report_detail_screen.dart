@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -15,10 +16,16 @@ class UserReportDetailScreen extends StatefulWidget {
   final bool autoLoad;
 
   @override
-  State<UserReportDetailScreen> createState() => _UserReportDetailScreenState();
+  State<UserReportDetailScreen> createState() =>
+      _UserReportDetailScreenState();
 }
 
 class _UserReportDetailScreenState extends State<UserReportDetailScreen> {
+  static const Color _burgundy = Color(0xFF650D2D);
+  static const Color _background = Color(0xFFFAF8F9);
+  static const Color _text = Color(0xFF292529);
+  static const Color _secondary = Color(0xFF898389);
+
   @override
   void initState() {
     super.initState();
@@ -37,8 +44,20 @@ class _UserReportDetailScreenState extends State<UserReportDetailScreen> {
     final provider = context.watch<UserReportProvider>();
 
     return Scaffold(
+      backgroundColor: _background,
       appBar: AppBar(
-        title: const Text('Detail Laporan'),
+        backgroundColor: _background,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: false,
+        title: const Text(
+          'Detail Laporan',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+            color: _burgundy,
+          ),
+        ),
         actions: [
           IconButton(
             key: const ValueKey('report-detail-refresh'),
@@ -46,11 +65,17 @@ class _UserReportDetailScreenState extends State<UserReportDetailScreen> {
             onPressed: provider.isLoadingDetail
                 ? null
                 : () => provider.loadReportDetail(widget.reportId),
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(
+              Icons.refresh_rounded,
+              color: _burgundy,
+            ),
           ),
+          const SizedBox(width: 8),
         ],
       ),
-      body: SafeArea(child: _buildBody(context, provider)),
+      body: SafeArea(
+        child: _buildBody(context, provider),
+      ),
     );
   }
 
@@ -59,11 +84,14 @@ class _UserReportDetailScreenState extends State<UserReportDetailScreen> {
       return const Center(
         child: CircularProgressIndicator(
           key: ValueKey('report-detail-loading'),
+          color: _burgundy,
+          strokeWidth: 2.5,
         ),
       );
     }
 
     final detail = provider.selectedReport;
+
     if (detail == null && provider.detailErrorMessage != null) {
       return Center(
         child: Padding(
@@ -72,17 +100,31 @@ class _UserReportDetailScreenState extends State<UserReportDetailScreen> {
             key: const ValueKey('report-detail-error'),
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline, size: 48),
-              const SizedBox(height: 12),
+              const _StateIcon(icon: Icons.error_outline_rounded),
+              const SizedBox(height: 16),
+              const Text(
+                'Gagal Memuat Detail',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                  color: _text,
+                ),
+              ),
+              const SizedBox(height: 8),
               Text(
                 provider.detailErrorMessage!,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
+                  fontSize: 13,
+                  height: 1.5,
+                ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               FilledButton(
                 key: const ValueKey('report-detail-retry'),
                 onPressed: () => provider.loadReportDetail(widget.reportId),
+                style: _buttonStyle(),
                 child: const Text('Coba Lagi'),
               ),
             ],
@@ -96,105 +138,290 @@ class _UserReportDetailScreenState extends State<UserReportDetailScreen> {
         child: Text(
           'Detail laporan belum tersedia.',
           key: ValueKey('report-detail-empty'),
+          style: TextStyle(
+            color: _secondary,
+            fontSize: 13,
+          ),
         ),
       );
     }
 
-    final theme = Theme.of(context);
     return ListView(
       key: const ValueKey('report-detail-content'),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
+        _buildReportHeader(detail),
+        const SizedBox(height: 15),
+        _buildDescriptionCard(detail.description),
+        const SizedBox(height: 15),
+        _buildLocationCard(detail),
+        const SizedBox(height: 15),
+        _buildPhotoCard(provider),
+        const SizedBox(height: 22),
+        _buildFollowUpSection(detail, provider),
+      ],
+    );
+  }
+
+  Widget _buildReportHeader(dynamic detail) {
+    return Container(
+      padding: const EdgeInsets.all(19),
+      decoration: BoxDecoration(
+        color: _burgundy,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
                   detail.reportNumber,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.8),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 6),
-                Text(detail.title, style: theme.textTheme.titleLarge),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    Chip(label: Text(detail.category)),
-                    Chip(label: Text(detail.status)),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Dikirim: ${_formatDateWita(detail.createdAt)}',
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Kronologi Kejadian', style: theme.textTheme.titleMedium),
-                const SizedBox(height: 8),
-                Text(detail.description, style: theme.textTheme.bodyMedium),
-                const Divider(height: 24),
-                Text('Lokasi Kejadian', style: theme.textTheme.titleMedium),
-                const SizedBox(height: 6),
-                if (detail.locationName != null &&
-                    detail.locationName!.isNotEmpty) ...[
-                  Text(detail.locationName!, style: theme.textTheme.bodyMedium),
-                  const SizedBox(height: 4),
-                ],
-                Text(
-                  'Koordinat: ${detail.latitude.toStringAsFixed(6)}, '
-                  '${detail.longitude.toStringAsFixed(6)}',
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Foto Dokumentasi', style: theme.textTheme.titleMedium),
-                const SizedBox(height: 10),
-                _PrivateMediaView(
-                  signedUrl: provider.signedReportPhotoUrl,
-                  errorMessage: provider.reportPhotoErrorMessage,
-                  emptyLabel: 'Foto laporan tidak tersedia.',
-                  errorKey: const ValueKey('report-detail-photo-error'),
-                  imageKey: const ValueKey('report-detail-photo'),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text('Riwayat Tindak Lanjut', style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        if (detail.followUps.isEmpty)
-          const Card(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Text(
-                'Belum ada catatan tindak lanjut dari petugas.',
-                key: ValueKey('report-detail-followups-empty'),
               ),
+              _StatusBadge(status: detail.status),
+            ],
+          ),
+          const SizedBox(height: 15),
+          Text(
+            detail.title,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 19,
+              fontWeight: FontWeight.w600,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 13),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 11,
+              vertical: 7,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.13),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.category_outlined,
+                  color: Colors.white,
+                  size: 15,
+                ),
+                const SizedBox(width: 7),
+                Text(
+                  detail.category,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 17),
+          Divider(
+            height: 1,
+            color: Colors.white.withOpacity(0.2),
+          ),
+          const SizedBox(height: 13),
+          Row(
+            children: [
+              Icon(
+                Icons.calendar_today_outlined,
+                color: Colors.white.withOpacity(0.8),
+                size: 14,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'Dikirim: ${_formatDateWita(detail.createdAt)}',
+                style: TextStyle(
+                  color: Colors.white.withOpacity(0.85),
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDescriptionCard(String description) {
+    return _DetailCard(
+      title: 'Kronologi Kejadian',
+      icon: Icons.article_outlined,
+      child: Text(
+        description,
+        style: const TextStyle(
+          color: Color(0xFF454047),
+          fontSize: 13,
+          height: 1.7,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLocationCard(dynamic detail) {
+    return _DetailCard(
+      title: 'Lokasi Kejadian',
+      icon: Icons.location_on_outlined,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (detail.locationName != null &&
+              detail.locationName!.isNotEmpty) ...[
+            Text(
+              detail.locationName!,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: _text,
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+          Container(
+            padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(
+              color: _background,
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(
+                color: const Color(0xFFEFECEF),
+              ),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.my_location_outlined,
+                  color: _burgundy,
+                  size: 19,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Koordinat GPS',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: _secondary,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${detail.latitude.toStringAsFixed(6)}, '
+                        '${detail.longitude.toStringAsFixed(6)}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: _text,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPhotoCard(UserReportProvider provider) {
+    return _DetailCard(
+      title: 'Foto Dokumentasi',
+      icon: Icons.photo_library_outlined,
+      child: _PrivateMediaView(
+        signedUrl: provider.signedReportPhotoUrl,
+        errorMessage: provider.reportPhotoErrorMessage,
+        emptyLabel: 'Foto laporan tidak tersedia.',
+        errorKey: const ValueKey('report-detail-photo-error'),
+        imageKey: const ValueKey('report-detail-photo'),
+      ),
+    );
+  }
+
+  Widget _buildFollowUpSection(dynamic detail, UserReportProvider provider) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Riwayat Tindak Lanjut',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: _text,
+                ),
+              ),
+            ),
+            Text(
+              '${detail.followUps.length} Aktivitas',
+              style: const TextStyle(
+                fontSize: 11,
+                color: _secondary,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Perkembangan penanganan laporan oleh petugas.',
+          style: TextStyle(
+            fontSize: 12,
+            color: _secondary,
+          ),
+        ),
+        const SizedBox(height: 14),
+        if (detail.followUps.isEmpty)
+          Container(
+            key: const ValueKey('report-detail-followups-empty'),
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(
+                color: const Color(0xFFEFECEF),
+              ),
+            ),
+            child: const Column(
+              children: [
+                _StateIcon(icon: Icons.history_rounded),
+                SizedBox(height: 12),
+                Text(
+                  'Belum Ada Tindak Lanjut',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: _text,
+                  ),
+                ),
+                SizedBox(height: 6),
+                Text(
+                  'Belum ada catatan tindak lanjut dari petugas.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.5,
+                    color: _secondary,
+                  ),
+                ),
+              ],
             ),
           )
         else
@@ -209,6 +436,145 @@ class _UserReportDetailScreenState extends State<UserReportDetailScreen> {
             ),
           ),
       ],
+    );
+  }
+
+  ButtonStyle _buttonStyle() {
+    return FilledButton.styleFrom(
+      backgroundColor: _burgundy,
+      foregroundColor: Colors.white,
+      elevation: 0,
+      padding: const EdgeInsets.symmetric(
+        horizontal: 24,
+        vertical: 13,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(11),
+      ),
+    );
+  }
+}
+
+class _DetailCard extends StatelessWidget {
+  const _DetailCard({
+    required this.title,
+    required this.icon,
+    required this.child,
+  });
+
+  final String title;
+  final IconData icon;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: const Color(0xFFEFECEF),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.025),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF650D2D).withOpacity(0.07),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(
+                  icon,
+                  color: const Color(0xFF650D2D),
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 11),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF292529),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusBadge extends StatelessWidget {
+  const _StatusBadge({required this.status});
+
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final (bgColor, fgColor, icon) = switch (status) {
+      'Selesai' => (
+          const Color(0xFFE6F4EA),
+          const Color(0xFF237A43),
+          Icons.check_circle_outline_rounded,
+        ),
+      'Ditolak' => (
+          const Color(0xFFFCE8E8),
+          const Color(0xFFB3261E),
+          Icons.cancel_outlined,
+        ),
+      'Sedang Diproses' || 'Dalam Penanganan' => (
+          const Color(0xFFFFF2DD),
+          const Color(0xFF986000),
+          Icons.access_time_rounded,
+        ),
+      _ => (
+          const Color(0xFFF0EFF1),
+          const Color(0xFF66616A),
+          Icons.info_outline_rounded,
+        ),
+    };
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 9,
+        vertical: 6,
+      ),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: fgColor),
+          const SizedBox(width: 5),
+          Text(
+            status,
+            style: TextStyle(
+              color: fgColor,
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -226,49 +592,88 @@ class _FollowUpCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
+    return Container(
       key: ValueKey('report-followup-${followUp.id}'),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: const Color(0xFFEFECEF),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.02),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
                   followUp.status,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF650D2D),
                   ),
                 ),
-                Text(
-                  _formatDateWita(followUp.createdAt),
-                  style: theme.textTheme.bodySmall,
+              ),
+              Text(
+                _formatDateWita(followUp.createdAt),
+                style: const TextStyle(
+                  fontSize: 10,
+                  color: Color(0xFF898389),
                 ),
-              ],
-            ),
-            if (followUp.notes != null &&
-                followUp.notes!.trim().isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(followUp.notes!, style: theme.textTheme.bodyMedium),
-            ],
-            if (followUp.evidenceUrl != null &&
-                followUp.evidenceUrl!.trim().isNotEmpty) ...[
-              const SizedBox(height: 12),
-              _PrivateMediaView(
-                signedUrl: signedEvidenceUrl,
-                errorMessage: evidenceError,
-                emptyLabel: 'Foto tindak lanjut tidak tersedia.',
-                errorKey: ValueKey(
-                  'report-followup-photo-error-${followUp.id}',
-                ),
-                imageKey: ValueKey('report-followup-photo-${followUp.id}'),
               ),
             ],
+          ),
+          if (followUp.notes != null &&
+              followUp.notes!.trim().isNotEmpty) ...[
+            const SizedBox(height: 12),
+            const Divider(
+              height: 1,
+              color: Color(0xFFF0EDEF),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              followUp.notes!,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.6,
+                color: Color(0xFF454047),
+              ),
+            ),
           ],
-        ),
+          if (followUp.evidenceUrl != null &&
+              followUp.evidenceUrl!.trim().isNotEmpty) ...[
+            const SizedBox(height: 14),
+            const Text(
+              'Foto Tindak Lanjut',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF292529),
+              ),
+            ),
+            const SizedBox(height: 9),
+            _PrivateMediaView(
+              signedUrl: signedEvidenceUrl,
+              errorMessage: evidenceError,
+              emptyLabel: 'Foto tindak lanjut tidak tersedia.',
+              errorKey: ValueKey(
+                'report-followup-photo-error-${followUp.id}',
+              ),
+              imageKey: ValueKey('report-followup-photo-${followUp.id}'),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -292,28 +697,87 @@ class _PrivateMediaView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (errorMessage case final error?) {
-      return Text(
-        error,
-        key: errorKey,
-        style: TextStyle(color: Theme.of(context).colorScheme.error),
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(13),
+        decoration: BoxDecoration(
+          color: Colors.red.withOpacity(0.05),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Text(
+          error,
+          key: errorKey,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.error,
+            fontSize: 12,
+          ),
+        ),
       );
     }
+
     if (signedUrl == null || signedUrl!.isEmpty) {
-      return Text(emptyLabel);
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFAF8F9),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Text(
+          emptyLabel,
+          style: const TextStyle(
+            fontSize: 12,
+            color: Color(0xFF898389),
+          ),
+        ),
+      );
     }
+
     return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(11),
       child: Image.network(
         signedUrl!,
         key: imageKey,
         height: 200,
         width: double.infinity,
         fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => Text(
-          'Gagal menampilkan foto privat.',
-          key: errorKey,
-          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        errorBuilder: (_, _, _) => Container(
+          height: 100,
+          width: double.infinity,
+          alignment: Alignment.center,
+          color: const Color(0xFFFAF8F9),
+          child: Text(
+            'Gagal menampilkan foto privat.',
+            key: errorKey,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.error,
+              fontSize: 12,
+            ),
+          ),
         ),
+      ),
+    );
+  }
+}
+
+class _StateIcon extends StatelessWidget {
+  const _StateIcon({required this.icon});
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 68,
+      height: 68,
+      decoration: BoxDecoration(
+        color: const Color(0xFF650D2D).withOpacity(0.07),
+        borderRadius: BorderRadius.circular(19),
+      ),
+      child: Icon(
+        icon,
+        size: 30,
+        color: const Color(0xFF650D2D),
       ),
     );
   }

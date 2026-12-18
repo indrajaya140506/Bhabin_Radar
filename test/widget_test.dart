@@ -4,6 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:bhabin_radar/app/app.dart';
 import 'package:bhabin_radar/app/routing/app_routes.dart';
 import 'package:bhabin_radar/app/routing/session_provider.dart';
+import 'package:bhabin_radar/features/auth/data/auth_repository.dart';
+import 'package:bhabin_radar/features/auth/models/profile.dart';
+import 'features/dashboards/fake_dashboard_repository.dart';
 import 'support/fake_auth_repository.dart';
 
 void main() {
@@ -22,8 +25,12 @@ void main() {
   testWidgets('login validates input and never claims authentication success', (
     tester,
   ) async {
+    final repository = FakeAuthRepository();
     await tester.pumpWidget(
-      BhabinRadarApp.forTesting(authRepository: FakeAuthRepository()),
+      BhabinRadarApp.forTesting(
+        authRepository: repository,
+        dashboardRepository: FakeDashboardRepository(),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -45,14 +52,15 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('login-submit')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('page-title-Home')), findsOneWidget);
+    expect(find.byKey(const ValueKey('user-dashboard-screen')), findsOneWidget);
   });
 
   testWidgets('registration is User-only and does not claim account creation', (
     tester,
   ) async {
+    final repository = FakeAuthRepository();
     await tester.pumpWidget(
-      BhabinRadarApp.forTesting(authRepository: FakeAuthRepository()),
+      BhabinRadarApp.forTesting(authRepository: repository),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('open-register')));
@@ -75,7 +83,7 @@ void main() {
     );
     await tester.enterText(
       find.byKey(const ValueKey('register-email')),
-      'user@example.com',
+      'indra@gmail.com',
     );
     await tester.enterText(
       find.byKey(const ValueKey('register-phone')),
@@ -94,10 +102,78 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.textContaining('Verifikasi email sebelum login'),
+      find.text('Username @gmail.com minimal 6 karakter.'),
       findsOneWidget,
     );
+    expect(repository.registerCalls, 0);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('register-email')),
+      '  InDra01\u200B@gmail.com\uFEFF ',
+    );
+    await tester.tap(find.byKey(const ValueKey('register-submit')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Confirm email di server Supabase masih aktif'),
+      findsOneWidget,
+    );
+    expect(repository.registeredEmail, 'indra01@gmail.com');
+    expect(find.text('Alamat: indra01@gmail.com'), findsOneWidget);
     expect(find.byKey(const ValueKey('resend-verification')), findsOneWidget);
+  });
+
+  testWidgets('registration with a session navigates to the User dashboard', (
+    tester,
+  ) async {
+    const profile = Profile(
+      id: 'registered-user',
+      fullName: 'Test User',
+      email: 'user123@gmail.com',
+      phone: '+628123456789',
+      role: ProfileRole.user,
+      photoUrl: null,
+      regionId: null,
+    );
+    final repository = FakeAuthRepository(
+      registrationResult: RegistrationResult.authenticated(profile),
+    );
+    await tester.pumpWidget(
+      BhabinRadarApp.forTesting(
+        authRepository: repository,
+        dashboardRepository: FakeDashboardRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('open-register')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const ValueKey('register-full-name')),
+      'Test User',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('register-email')),
+      profile.email,
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('register-phone')),
+      '+628123456789',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('register-password')),
+      'test-password',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('register-confirm-password')),
+      'test-password',
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('register-submit')));
+    await tester.tap(find.byKey(const ValueKey('register-submit')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('user-dashboard-screen')), findsOneWidget);
+    expect(find.byKey(const ValueKey('resend-verification')), findsNothing);
   });
 
   testWidgets('password change validates inputs and preserves the session', (

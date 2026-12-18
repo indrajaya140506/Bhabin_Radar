@@ -1,3 +1,5 @@
+import '../../features/auth/models/registration_email.dart';
+
 abstract final class AuthFormValidators {
   static String? requiredText(String? value, String label) {
     if (value == null || value.trim().isEmpty) {
@@ -18,6 +20,10 @@ abstract final class AuthFormValidators {
       return 'Format email tidak valid';
     }
     return null;
+  }
+
+  static String? registrationEmail(String? value) {
+    return RegistrationEmail.validationError(value);
   }
 
   static String? phone(String? value) {

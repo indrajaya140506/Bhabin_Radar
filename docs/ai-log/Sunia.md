@@ -4,6 +4,85 @@
 
 ## Catatan Aktivitas
 
+## Task: T04 - Memperketat validasi Register dan memetakan error Supabase Auth
+
+- **Tanggal:** 2026-12-18
+- **ID Task:** T04
+- **Penanggung jawab utama:** Sunia
+- **Pelaksana implementasi:** AI assistant atas arahan Sunia
+
+### Prompt asli
+
+```text
+Pada proyek Flutter Web ini, proses register ke Supabase Auth gagal dengan HTTP 400:
+{ "code": "email_address_invalid", "message": "Email address \"indra@gmail.com\" is invalid" }
+
+Tolong perbaiki validasi input dan penanganan error pada alur Register saja dengan langkah berikut:
+
+1. Periksa dulu file terkait di workspace:
+   - Cari halaman/form Register dan repository/service auth yang memanggil `auth.signUp(...)`, serta cek versi `supabase_flutter` di `pubspec.yaml`.
+   - Jangan ubah payload `data` (user metadata), redirect URL, maupun alur sinkronisasi ke `public.profiles` yang sudah ada.
+
+2. Bersihkan dan perketat validasi email di sisi client sebelum memanggil `signUp`:
+   - Sanitasi email dengan `.trim().toLowerCase()` dan hapus karakter spasi/zero-width tersembunyi (mis. `\u200B-\u200D\uFEFF`) sebelum validasi maupun saat dikirim ke `auth.signUp(...)`.
+   - Validasi format email dasar yang jelas (wajib ada `@`, bagian lokal dan domain valid).
+   - Blokir domain uji/cadangan yang ditolak validator Supabase (`example.com`, `.test`, `.local`, `.invalid`, atau alamat generik seperti `test@gmail.com`).
+   - Untuk domain `gmail.com`, validasi panjang username (sebelum `@`) minimal 6 karakter dengan pesan yang jelas (mis. "Username @gmail.com minimal 6 karakter."), agar email seperti `indra@gmail.com` langsung tertahan di form tanpa mengirim request 400 ke server.
+
+3. Rapikan penanganan `AuthException` pada alur Register:
+   - Petakan `e.code` (sesuaikan dengan API versi `supabase_flutter` yang terpasang) ke pesan Bahasa Indonesia yang jelas di UI:
+     - `email_address_invalid` → "Alamat email tidak valid atau ditolak sistem. Pastikan format benar, bukan domain uji, dan username Gmail minimal 6 karakter."
+     - `email_address_not_authorized` → "Pengiriman email verifikasi dibatasi oleh SMTP bawaan Supabase (hanya untuk anggota tim proyek)."
+     - `over_email_send_rate_limit` → "Batas pengiriman email sementara tercapai. Silakan coba lagi nanti."
+     - `user_already_exists` / `email_exists` → "Email sudah terdaftar. Silakan login atau gunakan email lain."
+     - `weak_password` → "Password belum memenuhi ketentuan keamanan."
+     - `email_provider_disabled` → "Pendaftaran menggunakan email sedang dinonaktifkan."
+     - Fallback umum → tampilkan pesan yang ramah pengguna tanpa membocorkan detail sensitif.
+   - Tambahkan `debugPrint` ringan hanya untuk `e.code` dan `e.statusCode` saat debug; jangan pernah mencetak password ke log.
+
+4. Cek UX alur Register yang aman:
+   - Pastikan tombol Daftar punya state loading untuk mencegah double-submit.
+   - Jika `signUp` berhasil namun `response.session == null` (misalnya saat fitur Confirm email aktif), tampilkan pesan agar pengguna memeriksa email untuk verifikasi (jangan langsung redirect seolah sudah login).
+
+5. Verifikasi akhir:
+   - Jalankan `flutter analyze` dan pastikan tidak ada error baru.
+   - Tambahkan unit test kecil untuk fungsi validator email (jika struktur `test/` sudah ada dan tanpa menambah package).
+
+Batasan:
+- Jangan menambah atau meng-upgrade package di `pubspec.yaml`.
+- Jangan mengubah alur Login, Dashboard Admin, Peta Lokasi, Task T10, RPC, RLS, maupun file migrasi SQL Supabase.
+- Jangan memakai `service_role` key atau bypass autentikasi.
+
+Di akhir, rangkum file yang diubah, perubahan validasi & mapping error yang diterapkan, serta hasil `flutter analyze`.
+```
+
+### Ringkasan tindakan
+
+1. Menambahkan normalisasi dan validasi khusus Register untuk email, domain cadangan, alamat uji, dan username Gmail; validasi Login/perubahan email tidak diubah.
+2. Mengirim email ter-normalisasi ke Supabase, memetakan kode `AuthException` ke pesan Indonesia, dan hanya mencatat code/statusCode ketika debug.
+3. Menegaskan pesan verifikasi email untuk respons tanpa session serta mencegah submit Register ganda; tidak mengubah metadata, payload redirect, Auth flow lain, atau dependency.
+4. Menambahkan test validator, pemetaan error, provider, dan widget Register; 14 test fokus lulus. Analyzer tidak menemukan error/warning, tetapi mencatat info deprecation Flutter.
+
+### File dibuat
+
+- `lib/features/auth/models/registration_email.dart`
+- `test/features/auth/auth_registration_error_test.dart`
+
+### File diubah
+
+- `lib/app/screens/auth_form_validators.dart`
+- `lib/app/screens/register_screen.dart`
+- `lib/features/auth/data/auth_repository.dart`
+- `lib/features/auth/presentation/providers/auth_provider.dart`
+- `test/app/screens/auth_form_validators_test.dart`
+- `test/features/auth/auth_provider_test.dart`
+- `test/support/fake_auth_repository.dart`
+- `test/widget_test.dart`
+- `docs/ai-log/Sunia.md`
+
+### Verifikasi Mahasiswa
+
+
 ## Task: T07 - Memperbaiki pemilihan foto laporan Android
 
 - **Tanggal:** 2026-12-18

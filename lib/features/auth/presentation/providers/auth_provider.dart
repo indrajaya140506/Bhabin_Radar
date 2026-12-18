@@ -62,17 +62,28 @@ class AuthProvider extends ChangeNotifier {
     required String phone,
     required String password,
   }) async {
+    if (_isLoading) {
+      return;
+    }
     _pendingVerification = null;
     _beginOperation();
     try {
-      _pendingVerification = await _repository.registerUser(
+      final result = await _repository.registerUser(
         fullName: fullName,
         email: email,
         phone: phone,
         password: password,
       );
-      _successMessage =
-          'Email verifikasi telah diminta. Verifikasi email sebelum login.';
+      final profile = result.profile;
+      if (profile == null) {
+        _pendingVerification = PendingEmailVerification(result.email);
+        _successMessage =
+            'Akun berhasil dibuat, tetapi Confirm email di server Supabase masih aktif. Nonaktifkan Confirm email di Supabase Auth untuk login langsung.';
+      } else {
+        _profile = profile;
+        _setSessionFromProfile(profile);
+        _successMessage = 'Registrasi berhasil. Anda sudah masuk.';
+      }
     } on AuthFailure catch (failure) {
       _errorMessage = failure.message;
     } finally {

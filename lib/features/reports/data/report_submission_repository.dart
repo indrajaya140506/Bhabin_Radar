@@ -42,6 +42,7 @@ class SupabaseReportSubmissionRepository implements ReportSubmissionRepository {
     : _client = client;
 
   static const String _bucketName = 'bhabin-private-media';
+  static const String _defaultRegionId = '5108060';
 
   final SupabaseClient? _client;
 
@@ -93,6 +94,7 @@ class SupabaseReportSubmissionRepository implements ReportSubmissionRepository {
             'image_url': uploadedPaths.first,
             'latitude': submission.coordinates.latitude,
             'longitude': submission.coordinates.longitude,
+            'region_id': _defaultRegionId,
             'status': 'Menunggu Verifikasi',
           })
           .select()

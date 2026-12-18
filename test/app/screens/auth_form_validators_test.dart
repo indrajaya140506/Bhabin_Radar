@@ -14,6 +14,49 @@ void main() {
       expect(AuthFormValidators.email('user@example.com'), isNull);
     });
 
+    test('validates and normalizes registration email only', () {
+      expect(
+        AuthFormValidators.registrationEmail('indra@gmail.com'),
+        'Username @gmail.com minimal 6 karakter.',
+      );
+      expect(
+        AuthFormValidators.registrationEmail('test@gmail.com'),
+        'Alamat email uji tidak dapat digunakan.',
+      );
+      expect(
+        AuthFormValidators.registrationEmail('person@example.com'),
+        'Domain email uji/cadangan tidak dapat digunakan.',
+      );
+      expect(
+        AuthFormValidators.registrationEmail('person@service.test'),
+        'Domain email uji/cadangan tidak dapat digunakan.',
+      );
+      expect(
+        AuthFormValidators.registrationEmail('person@service.local'),
+        'Domain email uji/cadangan tidak dapat digunakan.',
+      );
+      expect(
+        AuthFormValidators.registrationEmail('person@service.invalid'),
+        'Domain email uji/cadangan tidak dapat digunakan.',
+      );
+      expect(
+        AuthFormValidators.registrationEmail(
+          '  InDra01\u200B@gmail.com\uFEFF ',
+        ),
+        isNull,
+      );
+      expect(
+        AuthFormValidators.registrationEmail('local..part@gmail.com'),
+        'Format email tidak valid',
+      );
+      expect(AuthFormValidators.registrationEmail('indra01@gmail.com'), isNull);
+      expect(
+        AuthFormValidators.email('user@example.com'),
+        isNull,
+        reason: 'Existing login/email-change validation must remain unchanged.',
+      );
+    });
+
     test('requires matching registration password confirmation', () {
       expect(AuthFormValidators.password(''), 'Password wajib diisi');
       expect(

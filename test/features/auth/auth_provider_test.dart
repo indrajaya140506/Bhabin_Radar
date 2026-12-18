@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bhabin_radar/app/routing/session_provider.dart';
@@ -37,57 +39,60 @@ void main() {
       expect(authProvider.isLoading, isFalse);
     });
 
-    test('applies profile updates without allowing role or region changes', () async {
-      const profile = Profile(
-        id: 'admin-id',
-        fullName: 'Test Admin',
-        email: 'admin@example.com',
-        phone: '+628123456789',
-        role: ProfileRole.admin,
-        photoUrl: null,
-        regionId: '510806',
-      );
-      final sessionProvider = SessionProvider();
-      final authProvider = AuthProvider(
-        repository: FakeAuthRepository(profile: profile),
-        sessionProvider: sessionProvider,
-      );
-      addTearDown(authProvider.dispose);
-      addTearDown(sessionProvider.dispose);
-      await authProvider.initialize();
+    test(
+      'applies profile updates without allowing role or region changes',
+      () async {
+        const profile = Profile(
+          id: 'admin-id',
+          fullName: 'Test Admin',
+          email: 'admin@example.com',
+          phone: '+628123456789',
+          role: ProfileRole.admin,
+          photoUrl: null,
+          regionId: '510806',
+        );
+        final sessionProvider = SessionProvider();
+        final authProvider = AuthProvider(
+          repository: FakeAuthRepository(profile: profile),
+          sessionProvider: sessionProvider,
+        );
+        addTearDown(authProvider.dispose);
+        addTearDown(sessionProvider.dispose);
+        await authProvider.initialize();
 
-      expect(
-        authProvider.applyProfileUpdate(
-          const Profile(
-            id: 'admin-id',
-            fullName: 'Admin Baru',
-            email: 'admin@example.com',
-            phone: '+628987654321',
-            role: ProfileRole.admin,
-            photoUrl: null,
-            regionId: '510806',
+        expect(
+          authProvider.applyProfileUpdate(
+            const Profile(
+              id: 'admin-id',
+              fullName: 'Admin Baru',
+              email: 'admin@example.com',
+              phone: '+628987654321',
+              role: ProfileRole.admin,
+              photoUrl: null,
+              regionId: '510806',
+            ),
           ),
-        ),
-        isTrue,
-      );
-      expect(authProvider.profile?.fullName, 'Admin Baru');
+          isTrue,
+        );
+        expect(authProvider.profile?.fullName, 'Admin Baru');
 
-      expect(
-        authProvider.applyProfileUpdate(
-          const Profile(
-            id: 'admin-id',
-            fullName: 'Admin Lintas Wilayah',
-            email: 'admin@example.com',
-            phone: '+628987654321',
-            role: ProfileRole.admin,
-            photoUrl: null,
-            regionId: '510801',
+        expect(
+          authProvider.applyProfileUpdate(
+            const Profile(
+              id: 'admin-id',
+              fullName: 'Admin Lintas Wilayah',
+              email: 'admin@example.com',
+              phone: '+628987654321',
+              role: ProfileRole.admin,
+              photoUrl: null,
+              regionId: '510801',
+            ),
           ),
-        ),
-        isFalse,
-      );
-      expect(authProvider.profile?.regionId, '510806');
-    });
+          isFalse,
+        );
+        expect(authProvider.profile?.regionId, '510806');
+      },
+    );
 
     test('keeps unauthenticated state and surfaces login errors', () async {
       final sessionProvider = SessionProvider();
@@ -111,7 +116,7 @@ void main() {
     });
 
     test(
-      'registration stays pending verification and can resend email',
+      'registration reports when server confirmation is still required',
       () async {
         final sessionProvider = SessionProvider();
         final repository = FakeAuthRepository();
@@ -131,7 +136,10 @@ void main() {
 
         expect(authProvider.pendingVerification?.email, 'user@example.com');
         expect(sessionProvider.session, isNull);
-        expect(authProvider.successMessage, contains('Verifikasi email'));
+        expect(
+          authProvider.successMessage,
+          contains('Confirm email di server Supabase masih aktif'),
+        );
 
         await authProvider.resendVerificationEmail();
 
@@ -142,6 +150,76 @@ void main() {
         );
       },
     );
+
+    test('registration with a session completes sign-in', () async {
+      const profile = Profile(
+        id: 'registered-user',
+        fullName: 'Test User',
+        email: 'user123@gmail.com',
+        phone: '+628123456789',
+        role: ProfileRole.user,
+        photoUrl: null,
+        regionId: null,
+      );
+      final sessionProvider = SessionProvider();
+      final authProvider = AuthProvider(
+        repository: FakeAuthRepository(
+          registrationResult: RegistrationResult.authenticated(profile),
+        ),
+        sessionProvider: sessionProvider,
+      );
+      addTearDown(authProvider.dispose);
+      addTearDown(sessionProvider.dispose);
+
+      await authProvider.registerUser(
+        fullName: 'Test User',
+        email: profile.email,
+        phone: '+628123456789',
+        password: 'password',
+      );
+
+      expect(authProvider.profile, profile);
+      expect(authProvider.pendingVerification, isNull);
+      expect(
+        authProvider.successMessage,
+        'Registrasi berhasil. Anda sudah masuk.',
+      );
+      expect(sessionProvider.session, const AppSession(role: AppRole.user));
+    });
+
+    test('registration blocks duplicate requests while submitting', () async {
+      final sessionProvider = SessionProvider();
+      final registerCompleter = Completer<void>();
+      final repository = FakeAuthRepository(
+        registerCompleter: registerCompleter,
+      );
+      final authProvider = AuthProvider(
+        repository: repository,
+        sessionProvider: sessionProvider,
+      );
+      addTearDown(authProvider.dispose);
+      addTearDown(sessionProvider.dispose);
+
+      final firstSubmission = authProvider.registerUser(
+        fullName: 'Test User',
+        email: 'user123@gmail.com',
+        phone: '+628123456789',
+        password: 'password',
+      );
+      expect(authProvider.isLoading, isTrue);
+      await authProvider.registerUser(
+        fullName: 'Test User',
+        email: 'seconduser@gmail.com',
+        phone: '+628123456789',
+        password: 'password',
+      );
+      expect(repository.registerCalls, 1);
+
+      registerCompleter.complete();
+      await firstSubmission;
+      expect(authProvider.isLoading, isFalse);
+      expect(repository.registerCalls, 1);
+    });
 
     test(
       'password change succeeds without clearing the current session',
